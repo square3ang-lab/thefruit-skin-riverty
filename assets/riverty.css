@@ -260,9 +260,10 @@ footer nav { gap: 0 1.25rem }
   .wiki-table-wrap[style*="float:left"] { margin-right: 1rem }
 }
 .wiki-table img { vertical-align: middle }
-:where(.wiki-table td[style*="padding:0"] img[style*="width:100%"]) { --file-display: block; display: block }
-.wiki-article [data-theme="light"] { display: var(--light-file, var(--file-display, inline)) }
-.wiki-article [data-theme="dark"] { display: var(--dark-file, var(--file-display, inline)) }
+.wiki-table td[style*="padding:0"] img[style*="width:100%"], .wiki-file[style*="display:block"] { --file-display: block; display: block }
+/* Centered files have inline display:block, including images inside mixed text links. */
+.wiki-article [data-theme="light"] { display: var(--light-file, var(--file-display, inline)) !important }
+.wiki-article [data-theme="dark"] { display: var(--dark-file, var(--file-display, inline)) !important }
 .wiki-table :is(th, td) { border: 1px solid var(--line); padding: .35rem .65rem }
 .wiki-article [style*="background"][style*="color:"] a { color: inherit }
 .wiki-table-wrap .wiki-table-wrap { margin-block: .4rem }
