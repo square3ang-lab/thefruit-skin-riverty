@@ -21,8 +21,9 @@ func TestPages(t *testing.T) {
 	view := data{
 		"Site": "예시위키", "Title": doc["Title"], "Doc": doc, "Rows": []data{doc}, "Recent": []data{doc},
 		"Logo": "/logos/default.png", "LogoDark": "https://example.org/dark.png",
-		"HTML": template.HTML(`<h2 class="wiki-heading">편집 방법</h2><p>본문에서 바꿀 부분을 찾고 편집 요약을 남겨 주세요.</p>`),
-		"CSRF": "test-token", "User": data{"ID": "admin", "Name": "운영자", "Admin": true}, "CanEdit": true, "CanDiscuss": true,
+		"HTML":       template.HTML(`<h2 class="wiki-heading">편집 방법</h2><p>본문에서 바꿀 부분을 찾고 편집 요약을 남겨 주세요.</p>`),
+		"EditNotice": template.HTML(`<p>출처를 적어 주세요.</p>`),
+		"CSRF":       "test-token", "User": data{"ID": "admin", "Name": "운영자", "Admin": true}, "CanEdit": true, "CanDiscuss": true,
 		"CanChangePassword": true, "CanGrant": true, "Member": data{"Name": "편집자"}, "Enabled": true,
 		"Titles": []string{"도움말:문서"}, "CanMove": true, "CanDelete": true, "Older": 3, "CanHideRevision": true,
 		"Base": 6, "Threads": []data{thread}, "Comments": []data{doc}, "Action": "protect", "Target": doc["Title"],
@@ -48,6 +49,13 @@ func TestPages(t *testing.T) {
 		}
 		if page == "edit" && !strings.Contains(html, `name="base" value="6"`) {
 			t.Fatal("lost edit base")
+		}
+		notice := strings.Index(html, `<p>출처를 적어 주세요.</p>`)
+		if page == "edit" && (notice < 0 || notice >= strings.Index(html, `id="editor"`)) {
+			t.Fatal("expected rendered notice above editor")
+		}
+		if page != "edit" && notice >= 0 {
+			t.Fatalf("%s: unexpected edit notice", page)
 		}
 		for _, want := range []string{`src="/logos/default.png"`, `srcset="https://example.org/dark.png"`, `>01-01 00:08</time>`, `href="/Upload"`} {
 			if !strings.Contains(html, want) {

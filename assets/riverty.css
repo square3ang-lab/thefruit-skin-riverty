@@ -1,6 +1,7 @@
 /* Riverty for thefruit, 2026-12-31. Based on Riverty / Librewiki Liberty. GPL-3.0. */
 :root {
   color-scheme: light dark;
+  --dark-file: none;
   --paper: #fff;
   --canvas: #f4f6f8;
   --line: #dce3eb;
@@ -15,8 +16,11 @@
   --small: .875rem;
   --space: clamp(1rem, 2.1vi, 1.75rem);
 }
-:root:has(> head > meta[name="color-scheme"][content="light"]) { color-scheme: light }
-:root:has(> head > meta[name="color-scheme"][content="dark"]) { color-scheme: dark }
+@media (prefers-color-scheme: dark) {
+  :root { --light-file: none; --dark-file: initial }
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) { color-scheme: light; --light-file: initial; --dark-file: none }
+:root:has(> head > meta[name="color-scheme"][content="dark"]) { color-scheme: dark; --light-file: none; --dark-file: initial }
 @supports (color: light-dark(white, black)) {
   :root {
     --paper: light-dark(#fff, #1c1d1f);
@@ -248,18 +252,24 @@ footer nav { gap: 0 1.25rem }
 .wiki-article img, .wiki-file { max-inline-size: 100%; block-size: auto }
 .wiki-table-wrap, pre { max-inline-size: 100%; overflow: auto; margin-block: 1rem }
 .wiki-table { max-inline-size: 100%; border-collapse: collapse; word-break: normal; overflow-wrap: anywhere }
+.wiki-table[style*="border-color:"] { border-style: solid; border-width: 2px }
+.wiki-table caption { padding-block-end: .4rem; color: var(--ink); font-weight: 600 }
 @container (min-width: 40rem) {
   .wiki-table-wrap[style*="float:"] { max-inline-size: calc(100% - 1rem) }
   .wiki-table-wrap[style*="float:right"] { margin-left: 1rem }
   .wiki-table-wrap[style*="float:left"] { margin-right: 1rem }
 }
 .wiki-table img { vertical-align: middle }
-.wiki-table td[style*="padding:0"] img[style*="width:100%"] { display: block }
+:where(.wiki-table td[style*="padding:0"] img[style*="width:100%"]) { --file-display: block; display: block }
+.wiki-article [data-theme="light"] { display: var(--light-file, var(--file-display, inline)) }
+.wiki-article [data-theme="dark"] { display: var(--dark-file, var(--file-display, inline)) }
 .wiki-table :is(th, td) { border: 1px solid var(--line); padding: .35rem .65rem }
 .wiki-article [style*="background"][style*="color:"] a { color: inherit }
 .wiki-table-wrap .wiki-table-wrap { margin-block: .4rem }
 .wiki-article summary { cursor: pointer; font-weight: 500; color: var(--link) }
 .wiki-article summary:hover { text-decoration: underline }
+.wiki-section > summary { margin-block: 1em; padding-block-end: .35em; border-block-end: 1px solid var(--line) }
+.wiki-section > summary > .wiki-heading { display: inline; color: var(--ink); border: 0; padding: 0 }
 .wiki-toc, .wiki-categories, .wiki-footnotes, pre, blockquote, .notice, [role=alert], [role=status] {
   margin-inline: 0;
   padding: .8rem 1rem;

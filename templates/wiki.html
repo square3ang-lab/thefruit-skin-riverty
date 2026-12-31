@@ -42,6 +42,12 @@
 
 {{define "edit"}}{{template "header" .}}
 <h1>{{.Title}} 편집</h1>
+{{with .EditNotice}}
+<section class="notice wiki-article" aria-labelledby="edit-notice">
+  <strong id="edit-notice">{{template "icon" "pin"}} 편집 안내</strong>
+  {{.}}
+</section>
+{{end}}
 {{if and (not .CanEdit) (or .ReadOnly .User.Name)}}
 {{if not .ReadOnly}}
   <p class="notice">{{template "icon" "lock"}} 이 문서를 직접 편집할 수 없습니다. <a href="/acl/{{path .Title}}">접근 권한 확인</a> · <a href="/new_edit_request/{{path .Title}}">편집 요청</a></p>
