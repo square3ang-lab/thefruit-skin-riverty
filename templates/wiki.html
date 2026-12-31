@@ -1,17 +1,38 @@
+{{define "author"}}{{if and . (ne . "익명")}}<a href="/contribution/{{path .}}">{{.}}</a>{{else}}익명{{end}}{{end}}
+
 {{define "read"}}{{template "header" .}}
-<div class="row">
+<div class="row doc-head">
   <h1>{{.Title}}</h1>
   <nav aria-label="문서">
-    {{if .User.Admin}}<a href="/admin?action=protect&amp;target={{.Title}}">보호 설정</a>{{end}}
-    <a href="/discuss/{{path .Title}}">토론</a>
-    <a href="/history/{{path .Title}}">역사</a>
-    {{if .CanEdit}}<a class="primary" href="/edit/{{path .Title}}">편집</a>
-    {{else if and (not .ReadOnly) (not .User.Name)}}<a href="/member/login">편집하려면 로그인</a>{{end}}
+    <a class="primary" href="/edit/{{path .Title}}">{{template "icon" "edit"}} 편집</a>
+    <a href="/discuss/{{path .Title}}">{{template "icon" "chat"}} 토론</a>
+    <a href="/history/{{path .Title}}">{{template "icon" "history"}} 역사</a>
+    <div class="dropdown">
+      <button type="button" popovertarget="doc-tools" aria-controls="doc-tools" aria-label="문서 도구">{{template "icon" "chevron-down"}}</button>
+      <div class="dropdown-panel" id="doc-tools" popover>
+        {{if and .User.Name (not .ReadOnly)}}
+        <form action="/member/starred_documents" method="post">
+          {{template "csrf" .}}
+          <input type="hidden" name="title" value="{{.Title}}">
+          {{if .Starred}}<button type="submit" name="action" value="unstar">{{template "icon" "star"}} 문서함에서 빼기</button>
+          {{else}}<button type="submit" name="action" value="star">{{template "icon" "star"}} 문서함에 넣기</button>{{end}}
+        </form>
+        {{end}}
+        <a href="/backlink/{{path .Title}}">{{template "icon" "link"}} 역링크</a>
+        {{if and .Doc.Rev (not .Missing)}}<a href="/blame/{{path .Title}}">{{template "icon" "users"}} 줄별 기여자</a>{{end}}
+        <a href="/acl/{{path .Title}}">{{template "icon" "lock"}} 접근 권한</a>
+        {{if not .ReadOnly}}<a href="/new_edit_request/{{path .Title}}">{{template "icon" "edit"}} 편집 요청</a>{{end}}
+        {{if and .FileURL .CanEdit .User.ID}}<a href="/Upload?title={{.Title}}">{{template "icon" "upload"}} 파일 교체</a>{{end}}
+        {{if .CanMove}}<a href="/move/{{path .Title}}">{{template "icon" "move"}} 이동</a>{{end}}
+        {{if .CanDelete}}<a href="/delete/{{path .Title}}">{{template "icon" "trash"}} 삭제</a>{{end}}
+        {{if and .User.Admin (not .ReadOnly)}}<a href="/admin?action=protect&amp;target={{.Title}}">{{template "icon" "shield"}} 보호 설정</a>{{end}}
+      </div>
+    </div>
   </nav>
 </div>
 {{if .Historical}}<p class="notice">이전 판입니다. <a href="/w/{{path .Title}}">최신 판 보기</a></p>{{end}}
 {{if and .Doc.Rev (not .Missing)}}
-<div class="meta">r{{.Doc.Rev}} · {{date .Doc.Time}} · {{.Doc.Author}} · <a href="/raw/{{path .Title}}?rev={{.Doc.Rev}}">원문</a></div>
+<div class="meta doc-meta">{{template "icon" "clock"}} {{if not .Historical}}최근 수정: {{end}}{{template "time" .Doc.Time}} · r{{.Doc.Rev}} · {{template "author" .Doc.Author}} · <a href="/raw/{{path .Title}}?rev={{.Doc.Rev}}">{{template "icon" "code"}} 원문</a></div>
 <article class="wiki-article">
   {{with .FileURL}}<img class="wiki-file" src="{{.}}" alt="{{$.Title}}">{{end}}
   {{.HTML}}
@@ -21,20 +42,53 @@
 
 {{define "edit"}}{{template "header" .}}
 <h1>{{.Title}} 편집</h1>
-<form action="/edit/{{path .Title}}" method="post" aria-label="문서 편집">
+{{if and (not .CanEdit) (or .ReadOnly .User.Name)}}
+{{if not .ReadOnly}}
+  <p class="notice">{{template "icon" "lock"}} 이 문서를 직접 편집할 수 없습니다. <a href="/acl/{{path .Title}}">접근 권한 확인</a> · <a href="/new_edit_request/{{path .Title}}">편집 요청</a></p>
+{{end}}
+<label for="source">원문</label>
+<textarea id="source" rows="16" spellcheck="false" readonly>
+{{.Doc.Text}}</textarea>
+<a href="/w/{{path .Title}}">{{template "icon" "arrow-left"}} 문서로 돌아가기</a>
+{{else}}
+{{if not .CanEdit}}
+<p class="notice">{{template "icon" "info"}} 로그인 후 저장할 수 있습니다. 이 탭에서 10분 안에 로그인하면 초안을 검토할 수 있습니다.</p>
+<noscript><p>초안을 이어 쓰려면 자바스크립트가 필요합니다. 로그인 전에 내용을 복사하세요.</p></noscript>
+{{end}}
+<form id="editor" action="/edit/{{path .Title}}" method="post" aria-label="문서 편집">
   {{template "csrf" .}}
   <input type="hidden" name="base" value="{{.Base}}">
   <label for="text">본문</label>
   <textarea id="text" name="text" rows="16" spellcheck="false">
 {{.Doc.Text}}</textarea>
   {{template "summary" .}}
-  <div class="actions"><button type="submit">저장</button><a href="/w/{{path .Title}}">취소</a></div>
+  <div class="actions">
+    {{if .CanEdit}}
+    <button type="submit">{{template "icon" "save"}} 저장</button>
+    <button type="submit" name="action" value="preview">{{template "icon" "eye"}} 미리보기</button>
+    {{else}}
+    <input type="hidden" name="action" value="preview">
+    <a class="primary" id="draft-login" href="/member/login?redirect={{or .EditPath .Path}}">{{template "icon" "login"}} 로그인 후 저장</a>
+    <button type="submit">{{template "icon" "eye"}} 미리보기</button>
+    {{end}}
+    <a href="/w/{{path .Title}}">취소</a>
+  </div>
 </form>
+{{with .Preview}}<h2>미리보기</h2><article class="wiki-article">{{.}}</article>{{end}}
+{{end}}
+{{if and (not .ReadOnly) (or (not .User.Name) (and (not .Error) (not .Preview)))}}
+<div id="draft" data-title="{{.Title}}" data-base="{{.Base}}" hidden>
+  <p role="status"></p>
+  <label for="draft-copy">로그인 전 초안</label>
+  <textarea id="draft-copy" rows="8" readonly></textarea>
+</div>
+<script src="/assets/draft.js" defer></script>
+{{end}}
 {{template "footer" .}}{{end}}
 
 {{define "summary"}}
 <label for="summary">편집 요약</label>
-<input id="summary" name="summary" value="{{.Summary}}" placeholder="무엇을 바꿨나요?">
+<input id="summary" name="summary" value="{{.Summary}}" maxlength="500" placeholder="무엇을 바꿨나요?">
 {{end}}
 
 {{define "revert"}}{{template "header" .}}
@@ -46,7 +100,7 @@
   <input type="hidden" name="base" value="{{.Base}}">
   <input type="hidden" name="rev" value="{{.Doc.Rev}}">
   {{template "summary" .}}
-  <div class="actions"><button type="submit">r{{.Doc.Rev}}로 되돌리기</button><a href="/history/{{path .Title}}">취소</a></div>
+  <div class="actions"><button type="submit">{{template "icon" "history"}} r{{.Doc.Rev}}로 되돌리기</button><a href="/history/{{path .Title}}">취소</a></div>
 </form>
 {{template "footer" .}}{{end}}
 
@@ -55,25 +109,30 @@
 <ol class="feed" role="list">
   {{range .Rows}}
     <li><div class="row">
-      <a href="/w/{{path $.Title}}?rev={{.Rev}}">r{{.Rev}} · {{date .Time}}</a>
-      {{if $.CanEdit}}<a href="/revert/{{path $.Title}}?rev={{.Rev}}" aria-label="r{{.Rev}}로 되돌리기">되돌리기</a>{{end}}
-    </div>{{.Author}}{{with .Summary}} · {{.}}{{end}}</li>
+      {{if .Deleted}}<span>r{{.Rev}} (삭제) · {{template "time" .Time}}</span>
+      {{else}}
+      <a href="/w/{{path $.Title}}?rev={{.Rev}}">r{{.Rev}} · {{template "time" .Time}}</a>
+      {{if gt .Rev 1}}<a href="/diff/{{path $.Title}}?rev={{.Rev}}">{{template "icon" "diff"}} 이전 판과 비교</a>{{end}}
+      {{if $.CanEdit}}<a href="/revert/{{path $.Title}}?rev={{.Rev}}" aria-label="r{{.Rev}}로 되돌리기">{{template "icon" "history"}} 되돌리기</a>{{end}}
+      {{end}}
+    </div>{{template "author" .Author}}{{with .Summary}} · {{.}}{{end}}</li>
   {{else}}<li>편집 기록이 없습니다.</li>{{end}}
 </ol>
+{{if .Older}}<a href="/history/{{path .Title}}?from={{.Older}}">{{template "icon" "chevron-right"}} 이전 기록</a>{{end}}
 {{template "footer" .}}{{end}}
 
 {{define "recent"}}{{template "header" .}}
-<h1>최근 변경</h1>
+<h1>{{template "icon" "refresh"}} 최근 변경</h1>
 <ol class="feed" role="list">
   {{range .Rows}}
-    <li><div class="row"><a href="/w/{{path .Title}}">{{.Title}}</a><a href="/history/{{path .Title}}" aria-label="{{.Title}} 역사">역사</a></div>
-    <div class="meta">r{{.Rev}} · {{date .Time}} · {{.Author}}</div>{{.Summary}}</li>
+    <li><div class="row"><a href="/w/{{path .Title}}">{{.Title}}</a><a href="/history/{{path .Title}}" aria-label="{{.Title}} 역사">{{template "icon" "history"}} 역사</a></div>
+    <div class="meta">{{template "icon" "clock"}} {{template "time" .Time}} · r{{.Rev}} · {{template "author" .Author}}</div>{{.Summary}}</li>
   {{else}}<li>최근 변경이 없습니다.</li>{{end}}
 </ol>
 {{template "footer" .}}{{end}}
 
 {{define "search"}}{{template "header" .}}
-<h1>검색 결과{{with .Query}}: {{.}}{{end}}</h1>
+<h1>{{template "icon" "search"}} 검색 결과{{with .Query}}: {{.}}{{end}}</h1>
 {{with .Query}}<p><a href="/w/{{path .}}">‘{{.}}’ 문서로 이동</a></p>{{end}}
 <ul class="feed" role="list">
   {{range .Rows}}<li class="row"><a href="/w/{{path .Title}}">{{.Title}}</a><span class="meta">{{date .Time}}</span></li>
@@ -82,5 +141,5 @@
 {{template "footer" .}}{{end}}
 
 {{define "error"}}{{template "header" .}}
-<h1>{{.Title}}</h1><p><a href="/">대문으로 돌아가기</a></p>
+<h1>{{.Title}}</h1><p><a href="/">{{template "icon" "home"}} 대문으로 돌아가기</a></p>
 {{template "footer" .}}{{end}}

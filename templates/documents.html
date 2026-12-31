@@ -1,0 +1,97 @@
+{{define "changeTitle"}}{{template "header" .}}
+<h1 id="change-title">{{.Title}} {{if .Move}}이동{{else}}삭제{{end}}</h1>
+<form action="{{if .Move}}/move/{{else}}/delete/{{end}}{{path .Title}}" method="post" aria-labelledby="change-title">
+  {{template "csrf" .}}<input type="hidden" name="base" value="{{.Doc.Rev}}">
+  {{if .Move}}
+  <p id="move-note">현재 판(r{{.Doc.Rev}})을 새 문서에 복사합니다. 원래 제목에는 넘겨주기와 이전 역사가 남습니다.</p>
+  <label for="target">새 문서 이름 (필수)</label>
+  <input id="target" name="target" required maxlength="1024" aria-describedby="move-note">
+  {{else}}<p>현재 판(r{{.Doc.Rev}})을 삭제합니다. 이전 판은 역사에서 확인하거나 복구할 수 있습니다.</p>{{end}}
+  <label for="reason">사유 (필수)</label><input id="reason" name="summary" required maxlength="300">
+  <div class="actions">
+    <button type="submit">{{if .Move}}{{template "icon" "move"}} 문서 이동{{else}}{{template "icon" "trash"}} 문서 삭제{{end}}</button>
+    <a href="/w/{{path .Title}}">취소</a>
+  </div>
+</form>
+{{template "footer" .}}{{end}}
+
+{{define "diff"}}{{template "header" .}}
+<div class="row"><h1>{{.Title}} 판 비교</h1><a href="/history/{{path .Title}}">{{template "icon" "history"}} 역사</a></div>
+<p>r{{.Old}} → r{{.Doc.Rev}} · {{template "time" .Doc.Time}} · {{.Doc.Author}}</p>
+<pre tabindex="0" role="region" aria-label="삭제한 줄은 빼기, 추가한 줄은 더하기로 표시">{{.Diff}}</pre>
+{{template "footer" .}}{{end}}
+
+{{define "requestEdit"}}{{template "header" .}}
+<h1 id="request-title">{{.Title}} 편집 요청</h1>
+<p>수정 제안을 <a href="/discuss/{{path .Title}}">문서 토론</a>에 공개합니다. 문서에는 자동으로 반영되지 않습니다.</p>
+{{if not .User.ID}}<a href="/member/login?redirect={{.RequestPath}}">로그인 후 요청</a>
+{{else if .CanDiscuss}}
+<form method="post" action="/discuss/{{path .Title}}" aria-labelledby="request-title">
+  {{template "csrf" .}}<input type="hidden" name="topic" value="편집 요청">
+  <label for="proposal">수정할 내용과 이유 (필수, 16,000바이트 이내)</label>
+  <textarea id="proposal" name="text" rows="10" required maxlength="16000"></textarea>
+  <button type="submit">{{template "icon" "chat"}} 토론에 요청 올리기</button>
+</form>
+{{else}}<p>이 문서에 토론을 열 권한이 없습니다.</p>{{end}}
+{{template "footer" .}}{{end}}
+
+{{define "special"}}{{template "header" .}}
+<h1>{{.Title}}</h1>
+{{if .Target}}<p><a href="/w/{{path .Target}}">{{.Target}}</a> 문서를 가리키는 문서입니다.</p>{{end}}
+<ul class="feed" role="list">
+{{range .Entries}}<li class="row"><a href="/w/{{path .Title}}">{{.Title}}</a><span class="meta">{{.Detail}}</span></li>
+{{else}}<li>해당하는 문서가 없습니다.</li>{{end}}
+</ul>
+{{if .Next}}<a href="?offset={{.Next}}">다음 문서 {{template "icon" "chevron-right"}}</a>{{end}}
+{{template "footer" .}}{{end}}
+
+{{define "license"}}{{template "header" .}}
+<h1>라이선스</h1>
+<p>thefruit 엔진: <a href="https://www.gnu.org/licenses/agpl-3.0.html">GNU AGPL v3</a></p>
+<p>Riverty 스킨: <a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU GPL v3</a></p>
+<p>아이콘: <a href="/assets/icons.LICENSE">Font Awesome Free · 이용 조건</a></p>
+<p>문서와 첨부 파일의 이용 조건은 각 저작권자와 사이트 정책을 확인하세요.</p>
+{{template "footer" .}}{{end}}
+
+{{define "batchRevert"}}{{template "header" .}}
+<h1 id="batch-title">일괄 되돌리기</h1>
+{{if .Results}}
+<ul class="feed">{{range .Results}}<li><a href="/history/{{path .Title}}">{{.Title}}</a> · {{.Status}}</li>{{end}}</ul>
+<a href="/admin/batch_revert">다른 문서 선택</a>
+{{else}}
+<form action="/admin/batch_revert" method="post" aria-labelledby="batch-title">
+  {{template "csrf" .}}
+  {{if .Plan}}
+  <p class="notice">아래 문서마다 최신 변경을 취소하는 새 판을 만듭니다. 도중에 오류가 나면 일부 문서만 처리될 수 있습니다.</p>
+  <ul class="feed">{{range .Plan}}<li><a href="/diff/{{path .Title}}?rev={{.Base}}">{{.Title}} · r{{.Base}} → r{{.Previous}}</a> · {{.Author}}</li>{{end}}</ul>
+  <p>사유: {{.Reason}}</p>
+  <input type="hidden" name="reason" value="{{.Reason}}">
+  <input type="hidden" name="titles" value="{{.Titles}}">
+  {{range .Plan}}<input type="hidden" name="base" value="{{.Base}}">{{end}}
+  <button type="submit" name="action" value="confirm">{{template "icon" "history"}} 위 문서 모두 되돌리기</button>
+  {{else}}
+  <p id="batch-help">파일과 삭제된 문서를 제외하고, 각 문서의 마지막 한 판만 되돌립니다. 한 줄에 한 문서씩 최대 10개까지 입력하세요.</p>
+  <label for="titles">문서 이름 (필수)</label><textarea id="titles" name="titles" rows="10" required aria-describedby="batch-help">{{.Titles}}</textarea>
+  <label for="reason">사유 (필수)</label><input id="reason" name="reason" value="{{.Reason}}" required maxlength="300">
+  <button type="submit" name="action" value="review">대상 확인</button>
+  {{end}}
+  <a href="/admin">취소</a>
+</form>
+{{end}}
+{{template "footer" .}}{{end}}
+
+{{define "authors"}}{{template "header" .}}
+<h1>{{.Title}} 줄별 기여자</h1>
+<p>r{{.Doc.Rev}}부터 최대 30판을 거슬러 올라가 줄 앞뒤의 일치 여부로 추정합니다. 이동한 줄이나 여러 곳을 동시에 고친 판은 부정확할 수 있습니다. 확인할 수 없는 줄은 ‘미상’으로 표시합니다.</p>
+<ol class="feed">{{range .Lines}}<li>{{if .Rev}}<a href="/diff/{{path $.Title}}?rev={{.Rev}}">r{{.Rev}}</a> · {{.Author}}{{else}}미상{{end}} · {{.Number}}행 <code>{{.Text}}</code></li>{{end}}</ol>
+{{template "footer" .}}{{end}}
+
+{{define "contributions"}}{{template "header" .}}
+<h1>{{.Title}} 문서 기여</h1>
+<p>전체 최근 변경 500건 중 이 이름으로 기록된 공개 편집입니다.</p>
+<ul class="feed">{{range .Rows}}
+  <li>{{if .Deleted}}<a href="/history/{{path .Title}}">{{.Title}} r{{.Rev}} (삭제)</a>
+  {{else}}<a href="/w/{{path .Title}}?rev={{.Rev}}">{{.Title}} r{{.Rev}}</a>{{end}}
+  · {{template "time" .Time}} · {{.Summary}}</li>
+{{else}}<li>표시할 편집이 없습니다.</li>{{end}}</ul>
+{{template "footer" .}}{{end}}

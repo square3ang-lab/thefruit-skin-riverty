@@ -1,0 +1,65 @@
+Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com
+Copyright 2024 Fonticons, Inc.
+Icons licensed under CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+Source: https://github.com/FortAwesome/Font-Awesome/tree/6.7.2/svgs/solid
+
+Riverty packages selected icons as SVG symbols with local IDs and currentColor.
+Original view boxes and path data are unchanged.
+
+Local ID: original icon name
+anchor: anchor
+arrow-down: arrow-down
+arrow-left: arrow-left
+arrow-right: arrow-right
+arrow-up: arrow-up
+ban: ban
+bell: bell
+book: book
+calendar: calendar
+chat: comments
+check: check
+chevron-down: chevron-down
+chevron-left: chevron-left
+chevron-right: chevron-right
+chevron-up: chevron-up
+clock: clock
+close: xmark
+code: code
+diff: code-compare
+download: download
+edit: pen-to-square
+eye: eye
+file: file
+folder: folder
+globe: globe
+history: clock-rotate-left
+home: house
+image: image
+info: circle-info
+link: link
+list: list
+lock: lock
+login: right-to-bracket
+logout: right-from-bracket
+menu: bars
+moon: moon
+more: ellipsis
+move: circle-arrow-right
+pin: thumbtack
+plus: plus
+refresh: arrows-rotate
+save: floppy-disk
+search: magnifying-glass
+settings: gear
+shield: shield
+shuffle: shuffle
+star: star
+sun: sun
+tag: tag
+tools: screwdriver-wrench
+trash: trash
+unlock: unlock
+upload: upload
+user: user
+users: users
+warning: triangle-exclamation
