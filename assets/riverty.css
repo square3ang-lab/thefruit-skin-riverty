@@ -101,6 +101,7 @@ footer { padding-block: 1.5rem 2rem }
 }
 .wiki-toc { inline-size: fit-content; max-inline-size: 100%; box-sizing: border-box }
 .wiki-article :is(ol, ul) { padding-inline-start: 1.5rem }
+.wiki-toc ol { list-style: none; padding-inline-start: 0; margin-block: .5rem 0 }
 .wiki-categories, .wiki-footnotes { font-size: var(--small); margin-block-start: 2rem }
 pre { max-block-size: 50dvh; box-sizing: border-box }
 [role=alert] { color: var(--error); border-color: currentColor }

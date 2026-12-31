@@ -97,7 +97,7 @@
 <h1>{{.Thread.Topic}}</h1>
 <div class="row">
   <a href="/discuss/{{path .Title}}">{{.Title}} 토론 목록</a>
-  {{if and .User.Admin (not .ReadOnly)}}
+  {{if and .User.Admin (not .ReadOnly) (not .Thread.Archived)}}
     {{if .Thread.Closed}}<a href="/admin?action=reopen&amp;target={{.Thread.ID}}">토론 다시 열기 설정</a>
     {{else}}<a href="/admin?action=close&amp;target={{.Thread.ID}}">토론 닫기 설정</a>{{end}}
   {{end}}
