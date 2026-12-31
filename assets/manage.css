@@ -1,27 +1,70 @@
+main:only-child { max-inline-size: 58rem }
 .manage-nav, .manage-filter {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: .5rem 1rem;
+  gap: 0 1rem;
   margin-block: .65rem;
 }
+.manage-nav { font-size: var(--small) }
+main > .manage-nav { border-block-end: 1px solid var(--line) }
 .manage-nav a, .manage-filter a {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  min-block-size: 2.5rem;
   color: inherit;
-  text-decoration: none;
-  padding-block: .35rem;
 }
-.manage-nav a:is(:hover,:focus-visible), .manage-filter a:is(:hover,:focus-visible) { text-decoration: underline }
-.manage-filter { align-items: flex-end }
-.manage-filter > div { flex: 1 1 11rem; min-inline-size: 0 }
-.manage-filter :is(input, select, button) { font-size: max(1rem, 1em); min-block-size: 3rem }
-.manage-filter a { padding-block: .75rem }
+.manage-nav [aria-current] { color: var(--link); font-weight: 700; border-block-end: 2px solid }
+.manage-nav a:is(:hover,:focus-visible), .manage-filter a:is(:hover,:focus-visible) { color: var(--link); text-decoration: underline }
+.manage-pager { border-block: 1px solid var(--line); justify-content: center }
+.manage-filter { align-items: flex-end; gap: .65rem; margin-block: 1rem }
+.manage-filter > div { flex: 1 1 10rem; min-inline-size: 0 }
+.manage-filter a { min-block-size: 2.75rem; padding-inline: .2rem; font-size: var(--small) }
 .manage-filter label { margin-block-start: 0 }
-.manage-stats { display: grid; grid-template-columns: auto 1fr; gap: .35rem 1.25rem }
-.manage-stats dd { margin: 0; min-inline-size: 0; overflow-wrap: anywhere }
-.manage-source { white-space: pre-wrap; overflow-wrap: anywhere; max-block-size: 30rem; overflow: auto }
-.feed .manage-nav { margin: 0 }
-@media (max-width: 40rem) {
-  .manage-filter > div:first-child { flex-basis: 100% }
-  .manage-nav { gap: .12rem .85rem; font-size: .93rem }
+main > details, .discussion details { margin-block: .5rem }
+main > details > summary, .discussion summary {
+  cursor: pointer;
+  padding-block: .55rem;
+  font-size: var(--small);
+  font-weight: 600;
 }
-.feed li:target { border-inline-start: .2rem solid var(--blue); padding-inline-start: .7rem }
+main > details > summary::marker, main > details > summary:hover, .discussion summary:hover { color: var(--link) }
+main > details form + form { margin-block-start: 1.2rem; border-block-start: 1px solid var(--line) }
+main > form > p, .manage-features p, #isolated { font-size: var(--small); color: var(--muted); margin-block: .5rem }
+.manage-features { border: 0; padding: 0; margin: 1.25rem 0 0; min-inline-size: 0 }
+.manage-features legend { padding: 0; font-size: 1.375rem; font-weight: 700 }
+.manage-features label, label[for=lookup-hidden] {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  min-block-size: 2.75rem;
+  margin: .25rem 1rem 0 0;
+  font-weight: 400;
+  cursor: pointer;
+}
+.manage-notices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); column-gap: 1rem }
+.manage-stats { display: grid; grid-template-columns: auto minmax(0, 1fr); margin-block: .75rem; font-variant-numeric: tabular-nums }
+.manage-stats :is(dt, dd) { margin: 0; padding: .45rem .75rem; border-block-end: 1px solid var(--line) }
+.manage-stats dt { background: var(--canvas); font-weight: 600 }
+.manage-stats dd { overflow-wrap: anywhere }
+.manage-source, #dev-source { font-family: ui-monospace, monospace }
+.manage-source { white-space: pre-wrap; overflow-wrap: anywhere; max-block-size: 30rem; overflow: auto; background: var(--canvas); padding: 1rem }
+.feed .manage-nav { margin: 0 }
+.discussion li { padding-block: 0 .85rem }
+.discussion .row { background: var(--canvas); padding: .45rem .65rem; gap: .15rem .65rem; font-size: var(--small) }
+.discussion .row .meta { margin-inline-start: auto }
+.discussion .comment { margin: .75rem .65rem .25rem }
+.discussion details { margin: 0 .65rem }
+.discussion summary { color: var(--muted); font-weight: 400 }
+.discussion li:target { border-inline-start: .2rem solid var(--link) }
+@container (max-width: 40rem) {
+  .manage-filter > div:first-child, .manage-filter > div:has(#manage-actor, #talk-author) { flex-basis: 100% }
+  .manage-filter > div:has(select) { flex-basis: 8rem }
+  .manage-nav { column-gap: .85rem }
+  .manage-stats :is(dt, dd) { padding-inline: .5rem; font-size: var(--small) }
+}
+@media (pointer: coarse) {
+  .manage-nav a { min-block-size: 2.75rem }
+  main > details > summary, .discussion summary { padding-block: .75rem }
+}

@@ -1,6 +1,6 @@
 {{define "preferences"}}
 <details id="preferences" hidden>
-  <summary>읽기 설정과 단축키</summary>
+  <summary>{{template "icon" "settings"}} 읽기 설정과 단축키</summary>
   <label for="hide-sidebar"><input type="checkbox" id="hide-sidebar"> 최근 변경 숨기기</label>
   <label for="pin-sidebar"><input type="checkbox" id="pin-sidebar"> 최근 변경 고정 (넓은 화면)</label>
   <label for="fixed-navbar"><input type="checkbox" id="fixed-navbar"> 상단 메뉴 고정</label>
@@ -8,8 +8,8 @@
   <label for="large-text"><input type="checkbox" id="large-text"> 본문 크게</label>
   <label for="quick-scroll"><input type="checkbox" id="quick-scroll" checked> 빠른 이동</label>
   <label for="suggest"><input type="checkbox" id="suggest" checked> 제목 자동완성</label>
-  <label for="shortcuts"><input type="checkbox" id="shortcuts" checked> 단축키</label>
-  <small>/ 검색 · 편집 중 Ctrl 또는 ⌘ + B 굵게, I 기울임, K 링크</small>
+  <label for="shortcuts"><input type="checkbox" id="shortcuts" aria-describedby="shortcut-help" checked> 단축키</label>
+  <small id="shortcut-help"><kbd>/</kbd> 검색 · 편집 중 Ctrl 또는 ⌘ + <kbd>B</kbd> 굵게, <kbd>I</kbd> 기울임, <kbd>K</kbd> 링크</small>
   <details><summary>본문 표시</summary>
     <label for="unfold"><input type="checkbox" id="unfold"> 접기 문법 펼치기</label>
     <label for="no-fold-motion"><input type="checkbox" id="no-fold-motion"> 접기 효과 끄기</label>
@@ -40,9 +40,9 @@
 {{define "toolsPager"}}
 {{if or .PrevURL .NextURL .RandomList}}
 <nav class="actions" aria-label="목록 이동">
-  {{with .PrevURL}}<a rel="prev" href="{{.}}">이전 목록</a>{{end}}
-  {{with .NextURL}}<a rel="next" href="{{.}}">다음 목록</a>{{end}}
-  {{if .RandomList}}<a href="/RandomPage?namespace={{.Namespace}}">다시 뽑기</a>{{end}}
+  {{with .PrevURL}}<a rel="prev" href="{{.}}">{{template "icon" "chevron-left"}} 이전 목록</a>{{end}}
+  {{with .NextURL}}<a rel="next" href="{{.}}">다음 목록 {{template "icon" "chevron-right"}}</a>{{end}}
+  {{if .RandomList}}<a href="/RandomPage?namespace={{.Namespace}}">{{template "icon" "shuffle"}} 다시 뽑기</a>{{end}}
 </nav>
 {{end}}
 {{end}}
@@ -58,7 +58,7 @@
         <option value="4" {{if eq .Flag "4"}}selected{{end}}>포함</option>
         <option value="8" {{if eq .Flag "8"}}selected{{end}}>넘겨주기</option>
       </select></div>{{end}}
-    <button type="submit">적용</button>
+    <button type="submit">{{template "icon" "check"}} 적용</button>
   </form>
 </search>
 {{end}}{{end}}
@@ -66,7 +66,7 @@
 {{$recent := eq .Page "recent"}}
 <search aria-label="{{.Title}} 조건">
   <form class="tools-filters" action="{{if $recent}}/RecentChanges{{else}}/search{{end}}" method="get" aria-labelledby="list-title">
-    <div><label for="term">{{if $recent}}제목{{else}}검색어{{end}}</label>
+    <div class="tools-term"><label for="term">{{if $recent}}제목{{else}}검색어{{end}}</label>
       <input type="search" id="term" name="q" value="{{.Query}}" autocapitalize="none" autocorrect="off" spellcheck="false" {{if not $recent}}required{{end}}>
     </div>
     {{block "namespaceFilter" .}}
@@ -88,7 +88,7 @@
       <select id="scope" name="target"><option value="title_content">제목과 본문</option><option value="title" {{if eq .Scope "title"}}selected{{end}}>제목</option><option value="content" {{if eq .Scope "text" "raw"}}selected{{end}}>본문 원문</option></select>
     </div>
     {{end}}
-    <button type="submit">{{if $recent}}적용{{else}}검색{{end}}</button>
+    <button type="submit">{{if $recent}}{{template "icon" "check"}} 적용{{else}}{{template "icon" "search"}} 검색{{end}}</button>
   </form>
 </search>
 {{end}}
@@ -97,12 +97,12 @@
 <h1 id="list-title">{{template "icon" "refresh"}} 최근 변경</h1>
 {{template "toolsFilters" .}}
 <p class="meta">최근 변경 1,000건 중 읽을 수 있는 판을 표시합니다.</p>
-<ol class="feed" role="list">
+<ol class="feed tools-list" role="list">
   {{range .Rows}}
     <li><div class="row"><a href="{{if .Deleted}}/history/{{else}}/w/{{end}}{{path .Title}}">{{.Title}}</a>
-      <span>{{if gt .Rev 1}}<a href="/diff/{{path .Title}}?rev={{.Rev}}" aria-label="{{.Title}} r{{.Rev}} 비교">비교</a> · {{end}}<a href="/history/{{path .Title}}" aria-label="{{.Title}} 역사">역사</a></span></div>
-    <div class="meta">{{template "time" .Time}} · {{if .Deleted}}r{{.Rev}} (삭제){{else}}<a href="/w/{{path .Title}}?rev={{.Rev}}">r{{.Rev}}</a>{{if eq .Action "create"}} (새 문서){{else if eq .Action "move"}} (이동){{else if eq .Action "revert"}} (되돌림){{end}}{{end}} · {{template "author" .Author}}</div>{{.Summary}}</li>
-  {{else}}<li>최근 변경이 없습니다.</li>{{end}}
+      <span class="tools-links">{{if gt .Rev 1}}<a href="/diff/{{path .Title}}?rev={{.Rev}}" aria-label="{{.Title}} r{{.Rev}} 비교">{{template "icon" "diff"}} 비교</a>{{end}}<a href="/history/{{path .Title}}" aria-label="{{.Title}} 역사">{{template "icon" "history"}} 역사</a></span></div>
+    <div class="meta">{{template "time" .Time}} · {{if .Deleted}}r{{.Rev}} (삭제){{else}}<a href="/w/{{path .Title}}?rev={{.Rev}}">r{{.Rev}}</a>{{if eq .Action "create"}} (새 문서){{else if eq .Action "move"}} (이동){{else if eq .Action "revert"}} (되돌림){{end}}{{end}} · {{template "author" .Author}}</div>{{with .Summary}}<div class="tools-summary">{{.}}</div>{{end}}</li>
+  {{else}}<li class="form-empty">{{template "icon" "info"}} 최근 변경이 없습니다.</li>{{end}}
 </ol>
 {{template "toolsPager" .}}
 {{template "footer" .}}{{end}}
@@ -110,11 +110,11 @@
 {{define "search"}}{{template "header" .}}
 <h1 id="list-title">{{template "icon" "search"}} 검색{{with .Query}} 결과: {{.}}{{end}}</h1>
 {{template "toolsFilters" .}}
-{{if .CanGo}}<p><a href="/w/{{path .Query}}">‘{{.Query}}’ 문서로 이동</a></p>{{end}}
+{{if .CanGo}}<p><a href="/w/{{path .Query}}">{{template "icon" "arrow-right"}} ‘{{.Query}}’ 문서로 이동</a></p>{{end}}
 {{if .Query}}
-<ul class="feed" role="list">
+<ul class="feed tools-list" role="list">
   {{range .Rows}}<li class="row"><a href="/w/{{path .Title}}">{{.Title}}</a><span class="meta">{{template "time" .Time}}</span></li>
-  {{else}}<li>검색 결과가 없습니다.</li>{{end}}
+  {{else}}<li class="form-empty">{{template "icon" "info"}} 검색 결과가 없습니다.</li>{{end}}
 </ul>
 {{template "toolsPager" .}}
 {{end}}

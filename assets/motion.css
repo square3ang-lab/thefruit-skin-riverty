@@ -1,3 +1,20 @@
+.wiki-article summary { list-style: none; min-block-size: 24px }
+.wiki-article summary::-webkit-details-marker { display: none }
+.wiki-article summary::before {
+  content: "";
+  display: inline-block;
+  inline-size: .5em;
+  block-size: .5em;
+  margin-inline: .1em .55em;
+  vertical-align: .12em;
+  border-block-end: 2px solid currentColor;
+  border-inline-end: 2px solid currentColor;
+  transform: rotate(-45deg);
+}
+.wiki-article summary:dir(rtl)::before { transform: rotate(45deg) }
+.wiki-article details[open]:not(.fold-closing) > summary::before { transform: rotate(45deg) }
+.wiki-article details[open]:not(.fold-closing) > summary:dir(rtl)::before { transform: rotate(-45deg) }
+
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto }
   ::view-transition-group(root) {
@@ -35,19 +52,28 @@
     }
   }
 
-  @supports (interpolate-size: allow-keywords) {
-    .wiki-article details::details-content {
-      interpolate-size: allow-keywords;
-      contain: layout;
-      overflow: clip;
-      overflow-clip-margin: 5px;
-      transition-property: block-size, content-visibility;
-      transition-duration: 200ms;
-      transition-timing-function: ease-out;
-      transition-behavior: allow-discrete;
+  body:not(.no-fold-motion) .wiki-article summary::before { transition: transform 220ms ease }
+
+  @supports selector(details::details-content) {
+    .wiki-article details {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto 0fr;
     }
-    .wiki-article details:not([open])::details-content { block-size: 0 }
+    .wiki-article details[open]:not(.fold-closing) { grid-template-rows: auto 1fr }
+    .wiki-article details::details-content {
+      min-block-size: 0;
+      overflow: clip;
+    }
+    body:not(.no-fold-motion) .wiki-article details {
+      transition: grid-template-rows 240ms ease;
+    }
+    @media (scripting: none) {
+      body:not(.no-fold-motion) .wiki-article details::details-content {
+        transition: content-visibility 240ms allow-discrete;
+      }
+    }
     /* A fragment can reveal a closed section before the browser scrolls to it. */
-    .wiki-article details[open]:has(:target)::details-content { transition: none }
+    body .wiki-article details[open]:has(:target):not(.fold-closing) { transition: none }
   }
 }

@@ -1,5 +1,5 @@
 {{define "login"}}{{template "header" .}}
-<h1>로그인</h1>
+<h1>{{template "icon" "login"}} 로그인</h1>
 <form class="login" action="/member/login" method="post" aria-label="로그인">
   {{template "csrf" .}}
   <input type="hidden" name="redirect" value="{{.Redirect}}">
@@ -12,7 +12,7 @@
 {{template "footer" .}}{{end}}
 
 {{define "signup"}}{{template "header" .}}
-<h1>회원 가입</h1>
+<h1>{{template "icon" "user"}} 회원 가입</h1>
 <form class="login" action="/member/signup" method="post" aria-label="회원 가입">
   {{template "csrf" .}}
   <label for="username">사용자 이름 (필수)</label>
@@ -31,7 +31,7 @@
 <h2 id="logins">{{template "icon" "login"}} 최근 로그인</h2>
 <ol class="feed" role="list">
   {{range .Logins}}<li class="row"><strong>{{.Actor}}</strong>{{template "time" .Time}}</li>
-  {{else}}<li>로그인 기록이 없습니다.</li>{{end}}
+  {{else}}<li class="form-empty">{{template "icon" "clock"}} 로그인 기록이 없습니다.</li>{{end}}
 </ol>
 {{end}}
 
@@ -50,11 +50,16 @@
 {{end}}
 
 {{define "mypage"}}{{template "header" .}}
-<h1>내 정보</h1>
-<p>{{template "icon" "user"}} {{.User.Name}}{{if .User.Admin}} · <a href="/admin">위키 관리</a>{{end}}</p>
-<a href="/member/starred_documents">{{template "icon" "star"}} 내 문서함</a>
+<h1>{{template "icon" "user"}} 내 정보</h1>
+<div class="row profile-links">
+  <strong>{{.User.Name}}</strong>
+  <nav aria-label="내 정보">
+    <a href="/member/starred_documents">{{template "icon" "star"}} 내 문서함</a>
+    {{if .User.Admin}}<a href="/admin">{{template "icon" "shield"}} 위키 관리</a>{{end}}
+  </nav>
+</div>
 {{if and .CanChangePassword (not .ReadOnly)}}
-<h2 id="password-change">비밀번호 변경</h2>
+<h2 id="password-change">{{template "icon" "lock"}} 비밀번호 변경</h2>
 <form class="login" action="/member/mypage" method="post" aria-labelledby="password-change">
   {{template "csrf" .}}
   <input type="hidden" name="username" autocomplete="username" value="{{.User.Name}}">
@@ -80,9 +85,9 @@
     <form action="/member/starred_documents" method="post" aria-label="{{.}} 문서함에서 빼기">
       {{template "csrf" $}}
       <input type="hidden" name="title" value="{{.}}">
-      <button type="submit" name="action" value="unstar">{{template "icon" "close"}} 문서함에서 빼기</button>
+      <button type="submit" class="secondary" name="action" value="unstar">{{template "icon" "close"}} 문서함에서 빼기</button>
     </form>
     {{end}}
-  </li>{{else}}<li>문서 도구에서 ‘문서함에 넣기’를 선택하면 여기에 표시됩니다.</li>{{end}}
+  </li>{{else}}<li class="form-empty">{{template "icon" "info"}} 문서 도구에서 ‘문서함에 넣기’를 선택하면 여기에 표시됩니다.</li>{{end}}
 </ul>
 {{template "footer" .}}{{end}}

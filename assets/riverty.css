@@ -59,13 +59,13 @@ body {
   overflow-wrap: anywhere;
 }
 a { color: var(--link); text-decoration: none; text-underline-offset: .18em }
-:where(aside, footer, .meta, .wiki-toc, .wiki-categories, .actions, main > .row) a:not(.primary),
+:where(aside h2, .meta, .actions, main > .row) a:not(.primary),
 .feed .row > a:not(:first-child), .feed a[href^="/contribution/"] { color: inherit }
 :where(.wiki-article, main p, .notice) a:not(:where(.wiki-toc *, .wiki-categories *)) {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
+  text-decoration: underline 1px;
+  text-decoration-color: color-mix(in srgb, currentColor 62%, transparent);
 }
-a:is(:hover, :focus-visible) { text-decoration: underline; text-decoration-thickness: 2px }
+a:is(:hover, :focus-visible) { text-decoration: underline 2px }
 :focus-visible { outline: 3px solid currentColor; outline-offset: 2px }
 .skip:not(:focus), .sr {
   position: absolute;
@@ -104,7 +104,7 @@ button, .primary, .bar a, .doc-head nav a, footer a {
 
 /* Navigation */
 header { background: var(--bar); color: white }
-.bar { gap: 0 .6rem; font-weight: 600 }
+.bar { gap: 0 .6rem; font-weight: 600; font-size: .9375rem }
 .bar nav { gap: 0 }
 .bar > a, .bar nav > a, .bar .dropdown > button {
   color: inherit;
@@ -116,7 +116,7 @@ header { background: var(--bar); color: white }
   border-radius: 0;
   text-decoration: none;
 }
-.bar .brand { padding: 0; font-size: 1.5rem; font-weight: 800; letter-spacing: -.04em }
+.bar .brand { padding: 0; margin-inline-end: .5rem; font-size: 1.5rem; font-weight: 800; letter-spacing: -.04em }
 .brand img, .logo-preview img {
   display: block;
   inline-size: auto;
@@ -124,7 +124,8 @@ header { background: var(--bar); color: white }
   block-size: 2.25rem;
   object-fit: contain;
 }
-.bar :is(a.account, nav > a, .dropdown > button):hover, .bar [aria-current="page"] { background: #0002 }
+.bar :is(a.account, nav > a, .dropdown > button):hover, .bar [aria-current="page"],
+.bar .dropdown:has(:popover-open) > button { background: #0002 }
 .bar [aria-current="page"] { border-block-end: 3px solid currentColor; padding-block-start: 3px }
 .bar :focus-visible { outline-offset: -4px }
 .bar .icon { font-size: 1.125rem }
@@ -133,6 +134,8 @@ header { background: var(--bar); color: white }
   box-sizing: border-box;
   inline-size: min(15rem, 94vw);
   max-block-size: 75dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
   padding: .3rem;
   font-size: var(--small);
   font-weight: 500;
@@ -168,7 +171,9 @@ header { background: var(--bar); color: white }
   text-decoration: none;
   border-radius: .3rem;
 }
-.dropdown-panel :is(a, button):hover { color: var(--link); background: var(--canvas) }
+.dropdown-panel :is(a, button):is(:hover, :focus-visible) { color: var(--link); background: var(--canvas) }
+.dropdown-panel :is(a, button):focus-visible { outline-offset: -3px }
+.dropdown-panel form[action="/member/logout"] { border-block-start: 1px solid var(--line) }
 .dropdown-panel .icon { color: var(--muted); font-size: 1rem }
 .theme-picker:not([hidden]) {
   display: flex;
@@ -187,7 +192,7 @@ header { background: var(--bar); color: white }
   font-weight: 400;
 }
 .bar search { flex: 1; max-inline-size: 21rem; min-inline-size: 12rem; margin-inline-start: auto }
-.bar search form { display: flex; border-radius: .35rem; background: var(--paper); font-weight: 400 }
+.bar search form { display: flex; border-radius: .35rem; background: var(--paper); font-weight: 400; color: var(--ink) }
 .bar search input { border: 0; background: transparent; padding-block: .3rem; min-block-size: 2.5rem }
 .bar search button {
   color: var(--muted);
@@ -218,35 +223,40 @@ main:only-child:has(> form) { max-inline-size: 58rem }
   text-decoration: none;
   border-radius: .3rem;
 }
-.doc-head nav > a:is(:hover, :focus-visible), .doc-head .dropdown > button:is(:hover, :focus-visible) {
+.doc-head nav > a:is(:hover, :focus-visible), .doc-head .dropdown > button:is(:hover, :focus-visible),
+.doc-head .dropdown:has(:popover-open) > button {
   color: var(--link);
   background: var(--canvas);
 }
 .doc-meta { text-wrap: pretty }
 .doc-meta time { white-space: nowrap }
 aside { min-inline-size: 0; font-size: var(--small) }
-aside h2 { font-size: 1rem; margin: 0 0 .35rem; border-block-end: 1px solid var(--line) }
+aside h2 { font-size: 1rem; margin: 0; border-block-end: 2px solid var(--accent) }
+aside h2 a .icon:first-child { color: var(--link) }
 aside h2 a { display: flex; align-items: center; gap: .5em; min-block-size: 2.75rem }
 aside h2 a .icon:last-child { margin-inline-start: auto; color: var(--muted) }
 aside ol, .feed { list-style: none; padding: 0; margin: 0 }
-aside li { flex-wrap: nowrap; gap: .75rem }
-aside li a { flex: 1; min-inline-size: 0; padding-block: .35rem }
+aside li { flex-wrap: nowrap; gap: .65rem }
+aside li + li { border-block-start: 1px solid var(--line) }
+aside li a { flex: 1; min-inline-size: 0; padding-block: .45rem; line-height: 1.45 }
 aside a:is(:hover, :focus-visible), footer a:is(:hover, :focus-visible), .meta a:is(:hover, :focus-visible) { color: var(--link) }
-aside li time { flex: none; color: var(--muted); white-space: nowrap }
+aside li time { flex: none; color: var(--muted); font-size: .8125rem; white-space: nowrap }
 .feed { margin-block-start: 1rem }
 .feed li { border-block-start: 1px solid var(--line); padding-block: .7rem }
 .feed a:first-child { font-weight: 600 }
-footer { border-block-start: 1px solid var(--line); padding-block: .75rem 1.5rem }
+footer { border-block-start: 1px solid var(--line); padding-block: .75rem 1.5rem; line-height: 1.5 }
+footer p { margin-block: .35rem }
+footer > a { color: var(--ink); font-weight: 600 }
 footer a { min-block-size: 2.25rem }
 footer nav { gap: 0 1.25rem }
 
 /* Wiki markup keeps author-defined colors, widths and table alignment. */
-.wiki-article { display: flow-root; margin-block-start: .8rem; padding-block-start: 1rem; border-block-start: 1px solid var(--line); line-height: 1.8 }
-.wiki-article > :first-child, .wiki-article > br:first-child + .wiki-table-wrap { margin-block-start: 0 }
-.wiki-article > br:first-child, .wiki-article > br:has(+ .wiki-table-wrap) { display: none }
+.wiki-article { display: flow-root; margin-block-start: .8rem; padding-block-start: 1rem; border-block-start: 1px solid var(--line); line-height: 1.7 }
+.wiki-article > :first-child { margin-block-start: 0 }
 .wiki-article p, .comment { max-inline-size: 65ch }
 .comment { white-space: pre-wrap }
-.wiki-heading { padding-block-end: .35em; border-block-end: 1px solid var(--line) }
+.wiki-heading { margin-block: 1.4rem .65rem; line-height: 1.4; padding-block-end: .3em; border-block-end: 1px solid var(--line) }
+h3.wiki-heading { font-size: 1.125rem }
 .wiki-article img, .wiki-file { max-inline-size: 100%; block-size: auto }
 .wiki-table-wrap, pre { max-inline-size: 100%; overflow: auto; margin-block: 1rem }
 .wiki-table { max-inline-size: 100%; border-collapse: collapse; word-break: normal; overflow-wrap: anywhere }
@@ -262,8 +272,14 @@ footer nav { gap: 0 1.25rem }
 /* Centered files have inline display:block, including images inside mixed text links. */
 .wiki-article [data-theme="light"] { display: var(--light-file, var(--file-display, inline)) !important }
 .wiki-article [data-theme="dark"] { display: var(--dark-file, var(--file-display, inline)) !important }
-.wiki-table :is(th, td) { border: 1px solid var(--line); padding: .35rem .65rem }
-.wiki-article [style*="background"][style*="color:"] a { color: inherit }
+.wiki-table :is(th, td) { border: 1px solid var(--line); padding: .3rem .65rem }
+/* Tint the surrounding text on custom surfaces, including translucent gradient overlays.
+   Inline colors inside link labels still take precedence. */
+.wiki-article [style*="background"] a {
+  color: var(--link);
+  color: color-mix(in srgb, currentColor 68%, #00d8ff);
+  text-decoration-color: currentColor;
+}
 .wiki-table-wrap .wiki-table-wrap { margin-block: .4rem }
 .wiki-article summary { cursor: pointer; font-weight: 500 }
 .wiki-article summary:hover { text-decoration: underline }
@@ -275,9 +291,12 @@ pre, blockquote, .notice, [role=alert], [role=status] {
   border-inline-start: .2rem solid var(--accent);
   background: var(--canvas);
 }
-.wiki-toc { padding-inline-start: 1rem; border-inline-start: 2px solid var(--line) }
-.wiki-article :is(ol, ul) { padding-inline-start: 1.5rem }
-.wiki-toc ol { list-style: none; padding-inline-start: 0; margin-block: .5rem 0 }
+.wiki-toc { margin-block: 1rem; padding-inline-start: 1rem; border-inline-start: 2px solid var(--accent) }
+.wiki-article :where(ol, ul) { padding-inline-start: 1.5rem; margin-block: .65rem }
+.wiki-article li > :is(ol, ul) { margin-block: 0 }
+.wiki-article li + li { margin-block-start: .2em }
+.wiki-toc ol { list-style: none; padding-inline-start: 0; margin-block: .35rem 0 }
+.wiki-toc a[href*="."] { padding-inline-start: 1.25rem }
 .wiki-categories, .wiki-footnotes {
   clear: both;
   font-size: var(--small);
@@ -288,14 +307,14 @@ pre, blockquote, .notice, [role=alert], [role=status] {
 .wiki-categories { color: var(--muted) }
 .wiki-footnotes li { padding-inline-start: .3rem; margin-inline-start: 1rem }
 .wiki-footnotes li + li { margin-block-start: .35rem }
-.wiki-article :target { scroll-margin-block-start: 1rem }
+.wiki-article :target { scroll-margin-block-start: calc(var(--navbar-height, 0px) + 1rem) }
 .wiki-footnotes li:target { outline: 2px solid var(--accent); outline-offset: .15rem }
 pre { max-block-size: 50dvh; box-sizing: border-box }
 [role=alert] { color: var(--error); border-color: currentColor }
 
 /* Forms */
 .login { max-inline-size: 26rem }
-label { display: block; margin-block: 1rem .35rem; font-weight: 600 }
+label { display: block; margin-block: .85rem .3rem; font-weight: 600 }
 input, select, textarea, button {
   font: inherit;
   border-radius: .35rem;
@@ -313,14 +332,21 @@ main :is(input:not([type=checkbox], [type=radio]), select, textarea) {
   background: var(--paper);
   padding-block: .45rem;
 }
-input:is([type=checkbox], [type=radio]) { min-block-size: auto; accent-color: var(--blue) }
+input:is([type=checkbox], [type=radio]) {
+  min-block-size: auto; inline-size: 1.125rem; block-size: 1.125rem; flex: none;
+  margin: 0 .3rem 0 0; vertical-align: -.2em; accent-color: var(--blue);
+}
+select, input:is([type=checkbox], [type=radio]), label:has(> input:is([type=checkbox], [type=radio])) { cursor: pointer }
+main :is(input, select, textarea):focus-visible { outline: 2px solid var(--link); outline-offset: 1px }
 ::placeholder { color: var(--muted); opacity: 1 }
 textarea { display: block; resize: vertical; line-height: 1.55; word-break: normal }
 main :is(input, textarea, select):user-invalid { border-color: var(--error) }
 .actions, textarea + button, textarea + a { margin-block-start: 1rem }
 .actions .primary { min-block-size: 2.75rem; border-radius: .35rem; text-decoration: none }
-.actions :is(button[value="preview"], .primary + button) { background: var(--paper); color: var(--ink); border: 1px solid var(--field) }
-.actions :is(button[value="preview"], .primary + button):hover { background: var(--canvas) }
+.secondary, .danger {
+  display: inline-flex; align-items: center; justify-content: center; gap: .45em;
+  min-block-size: 2.75rem; padding-inline: 1rem; border-radius: .35rem; box-sizing: border-box; font-weight: 600;
+}
 input::file-selector-button {
   margin-inline-end: .75rem;
   padding: .25rem .65rem;
@@ -339,7 +365,13 @@ button, .primary {
   padding-inline: 1.1rem;
   cursor: pointer;
 }
-main :is(button, .primary):hover:where(:not(.dropdown *)) { background: #134991 }
+main :is(button, .primary):hover:where(:not(.dropdown *, :disabled)) { background: #134991 }
+main .secondary, .actions button[value="preview"]:not(:only-child) { background: var(--paper); color: var(--ink); border: 1px solid var(--field) }
+main .secondary:hover, .actions button[value="preview"]:not(:only-child):hover { background: var(--canvas); color: var(--link); border-color: currentColor }
+main .danger { background: #ad2241; color: white }
+main .danger:hover { background: #88132e; color: white }
+main :is(.secondary, .danger):hover { text-decoration: none }
+:is(button, input, select, textarea):disabled { cursor: not-allowed; opacity: .65 }
 main :is(button, .primary):focus-visible { outline-color: var(--ink) }
 main [hidden] { display: none }
 .logo-preview { display: inline-flex; padding: .65rem 1rem; color: white; background: var(--bar); border-radius: .35rem }
@@ -375,6 +407,7 @@ main [hidden] { display: none }
   .bar .dropdown > button { padding-inline: .25rem }
 }
 @media (pointer: coarse) {
+  input, select, textarea { font-size: max(1rem, 1em) }
   .bar search button, .doc-head nav a, .doc-head .dropdown > button, footer a { min-block-size: 2.75rem; min-inline-size: 2.75rem }
   .actions > a, .feed .row > a { display: inline-flex; align-items: center; gap: .35em; min-block-size: 2.75rem; min-inline-size: 2.75rem }
   aside li a { padding-block: .7rem }

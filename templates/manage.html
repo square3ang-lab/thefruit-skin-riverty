@@ -1,16 +1,19 @@
 {{define "managementNav"}}
 <nav class="manage-nav" aria-label="관리 항목">
-  {{if ne .Page "admin"}}<a href="/admin">위키 관리</a>{{end}}<a href="/admin/manage_account">회원 관리</a>
-  <a href="/admin/active">현재 조치</a><a href="/admin/audit_log">처리 기록</a>
-  <a href="/admin/login_history">로그인 기록</a><a href="/aclgroup">ACL 그룹</a>
+  <a href="/admin" {{if eq .Page "admin"}}aria-current="page"{{end}}>위키 관리</a>
+  <a href="/admin/manage_account" {{if eq .Section "users"}}aria-current="page"{{end}}>회원 관리</a>
+  <a href="/admin/active" {{if eq .Section "active"}}aria-current="page"{{end}}>현재 조치</a>
+  <a href="/admin/audit_log" {{if eq .Section "audit"}}aria-current="page"{{end}}>처리 기록</a>
+  <a href="/admin/login_history" {{if eq .Section "logins"}}aria-current="page"{{end}}>로그인 기록</a><a href="/aclgroup">ACL 그룹</a>
   {{if or .CanGrant .User.Developer}}<a href="/admin/grant">권한 설정</a>{{end}}
-  {{if .User.Developer}}<a href="/admin/config">위키 설정</a><a href="/admin/developer">개발자 도구</a>{{end}}
+  {{if .User.Developer}}<a href="/admin/config" {{if eq .Page "config"}}aria-current="page"{{end}}>위키 설정</a>
+  <a href="/admin/developer" {{if eq .Page "developer"}}aria-current="page"{{end}}>개발자 도구</a>{{end}}
 </nav>
 {{end}}
 {{define "admin"}}{{template "header" .}}
-<h1>위키 관리</h1>
+<h1>{{template "icon" "shield"}} 위키 관리</h1>
 {{template "managementNav" .}}
-<p>{{if .ReadOnly}}읽기 전용{{else}}쓰기 가능{{end}} · 가입 {{if .Signup}}허용{{else}}중지{{end}}{{with .Members}} · 회원 {{.}}명{{end}} · 유효 기간 내 세션 {{.Sessions}}개
+<p class="meta">{{if .ReadOnly}}읽기 전용{{else}}쓰기 가능{{end}} · 가입 {{if .Signup}}허용{{else}}중지{{end}}{{with .Members}} · 회원 {{.}}명{{end}} · 유효 기간 내 세션 {{.Sessions}}개
 {{with .CheckedAt}}<span class="meta"> · {{date .}} 기준</span>{{end}}</p>
 <details><summary>관리 조치·토론 바로가기</summary>
 <nav class="manage-nav" aria-label="바로가기">
@@ -26,8 +29,8 @@
   <form class="manage-filter" action="/admin" method="get" aria-labelledby="users">
     <div><label for="user">사용자 이름 (필수)</label>
     <input id="user" name="user" type="search" value="{{with .Member}}{{.Name}}{{end}}" autocapitalize="none" autocorrect="off" spellcheck="false" required></div>
-    <button type="submit">정확히 찾기</button>
-    <button type="submit" formaction="/admin/users">부분 일치</button>
+    <button type="submit">{{template "icon" "search"}} 정확히 찾기</button>
+    <button type="submit" class="secondary" formaction="/admin/users">부분 일치</button>
   </form>
 </search>
 {{with .Member}}
@@ -46,16 +49,20 @@
   {{template "csrf" $}}
   <input type="hidden" name="target" value="{{.Name}}">
   <input type="hidden" name="action" value="{{if .Admin}}revoke_admin{{else}}grant_admin{{end}}">
-  <label for="grant-reason">권한 변경 사유 (필수)</label>
+  <div class="fields">
+  <div><label for="grant-reason">권한 변경 사유 (필수)</label>
   <input id="grant-reason" name="reason" required>
-  <label for="grant-password">내 비밀번호 (필수)</label>
+  </div>
+  <div><label for="grant-password">내 비밀번호 (필수)</label>
   <input id="grant-password" type="password" name="current_password" autocomplete="current-password" required>
-  <div class="actions"><button type="submit">{{template "icon" "shield"}} {{.Name}} 관리자 권한 {{if .Admin}}회수{{else}}부여{{end}}</button></div>
+  </div>
+  </div>
+  <div class="actions"><button type="submit" {{if .Admin}}class="danger"{{end}}>{{template "icon" "shield"}} {{.Name}} 관리자 권한 {{if .Admin}}회수{{else}}부여{{end}}</button></div>
 </form>
 {{end}}
 {{end}}
 {{end}}
-<h2 id="acl-search">문서·이름공간 접근 권한</h2>
+<h2 id="acl-search">{{template "icon" "lock"}} 문서·이름공간 접근 권한</h2>
 <search><form class="manage-filter" action="/admin/acl" method="get" aria-labelledby="acl-search">
   <div><label for="acl-title">문서 제목 (필수)</label><input id="acl-title" name="q" type="search" required></div>
   <button type="submit">접근 권한 보기</button>
@@ -113,7 +120,7 @@
   <input id="revision-reason" name="reason" required>
   <div class="actions">
     <button type="submit" name="action" value="hide_revision">{{template "icon" "lock"}} 판 숨기기</button>
-    <button type="submit" name="action" value="show_revision">{{template "icon" "unlock"}} 다시 공개</button>
+    <button type="submit" class="secondary" name="action" value="show_revision">{{template "icon" "unlock"}} 다시 공개</button>
   </div>
 </form>
 {{end}}
@@ -149,7 +156,11 @@
   {{range .Audit}}
   <li>
     <div class="row">
-      <strong>{{if eq .Action "pause"}}토론 일시중지{{else if eq .Action "resume"}}토론 재개{{else if eq .Action "batch_revert"}}일괄 되돌리기{{else if eq .Action "hide_revision"}}판 숨기기{{else if eq .Action "show_revision"}}판 다시 공개{{else if .ACL}}접근 권한 · {{.ACL.Scope}} · {{.ACL.Action}} · {{.ACL.Condition}} {{.ACL.Subject}} → {{.Action}}{{else}}{{template "action" .Action}}{{end}} ·
+      <strong>{{if eq .Action "pause"}}토론 일시중지{{else if eq .Action "resume"}}토론 재개{{else if eq .Action "batch_revert"}}일괄 되돌리기{{else if eq .Action "hide_revision"}}판 숨기기{{else if eq .Action "show_revision"}}판 다시 공개{{else if .ACL}}
+        {{if eq .ACL.Scope "group"}}ACL 그룹 생성
+        {{else if eq .ACL.Scope "membership"}}ACL 그룹 {{if eq .Action "reset"}}제외{{else}}추가·갱신{{end}} · {{.ACL.Subject}}
+        {{else}}{{if eq .ACL.Scope "namespace"}}이름공간{{else}}문서{{end}} ACL · <code>{{.ACL.Action}}</code> · <code>{{.ACL.Condition}}</code> {{.ACL.Subject}}{{if .ACL.Not}} 제외{{end}} → {{if eq .Action "allow"}}허용{{else if eq .Action "deny"}}거부{{else}}해제{{end}}{{end}}
+      {{else}}{{template "action" .Action}}{{end}} ·
       {{if eq .Kind "block" "role" "password"}}<a href="/admin?user={{.Target}}#users">{{.Target}}</a>
       {{else if eq .Kind "edit_request"}}<a href="/edit_request/{{path .Reason}}">{{.Target}}</a>
       {{else if eq .Kind "protect"}}<a href="/acl/{{path .Target}}">{{.Target}}</a>
@@ -171,7 +182,7 @@
 {{end}}
 
 {{define "managePager"}}
-{{if or .PrevURL .NextURL}}<nav class="manage-nav" aria-label="페이지 이동">
+{{if or .PrevURL .NextURL}}<nav class="manage-nav manage-pager" aria-label="페이지 이동">
 {{with .PrevURL}}<a rel="prev" href="{{.}}">이전</a>{{end}}
 <span>{{.PageNumber}}쪽</span>
 {{with .NextURL}}<a rel="next" href="{{.}}">다음</a>{{end}}
@@ -189,12 +200,12 @@
   {{range $value,$label := .Filters}}<option value="{{$value}}" {{if eq $.Kind $value}}selected{{end}}>{{$label}}</option>{{end}}
   </select></div>
   {{end}}
-  <button type="submit">검색</button><a href="{{.Path}}">초기화</a>
+  <button type="submit">{{template "icon" "search"}} 검색</button><a href="{{.Path}}">초기화</a>
 </form></search>
 {{end}}
 
 {{define "manage"}}{{template "header" .}}
-<h1>{{.Title}}</h1>
+<h1>{{if eq .Section "users"}}{{template "icon" "users"}}{{else if eq .Section "active"}}{{template "icon" "shield"}}{{else}}{{template "icon" "history"}}{{end}} {{.Title}}</h1>
 {{template "managementNav" .}}
 {{if and (eq .Section "logins") .User.Developer (not .ReadOnly)}}
 <details><summary>회원별 로그인 조회 기록 남기기</summary>
@@ -205,7 +216,7 @@
   <label for="lookup-reason">조회 사유 (필수)</label>
   <input id="lookup-reason" name="reason" required>
   <label for="lookup-hidden"><input type="checkbox" id="lookup-hidden" name="hidelog" value="1"> 공개 차단 내역에서 숨기기</label>
-  <button type="submit">최근 로그인 20건 조회</button>
+  <div class="actions"><button type="submit">{{template "icon" "search"}} 최근 로그인 20건 조회</button></div>
 </form></details>
 {{end}}
 {{template "manageFilter" .}}
@@ -236,35 +247,38 @@
 {{template "footer" .}}{{end}}
 
 {{define "config"}}{{template "header" .}}
-<h1>위키 설정</h1>
+<h1>{{template "icon" "settings"}} 위키 설정</h1>
 {{template "managementNav" .}}
 {{with .Config.Audit.Actor}}<p class="meta">마지막 변경: {{.}} · {{date $.Config.Audit.Time}} · {{$.Config.Audit.Reason}}</p>{{end}}
 <form method="post" action="/admin/config" aria-label="위키 설정 변경">
   {{template "csrf" .}}
   <input type="hidden" name="version" value="{{.Config.Version}}">
-  <fieldset {{if .ReadOnly}}disabled{{end}}>
+  <fieldset class="manage-features" aria-describedby="features-help" {{if .ReadOnly}}disabled{{end}}>
     <legend>기능 일시 중지</legend>
     {{range $key,$label := .Features}}
     <label for="disable-{{$key}}"><input type="checkbox" id="disable-{{$key}}" name="disable_{{$key}}" value="1" {{if index $.Config.Disabled $key}}checked{{end}}> {{$label}} 중지</label>
     {{end}}
-    <p>체크를 해제하면 서버의 기본 정책과 접근 권한을 따릅니다. 기존 토론에는 계속 댓글을 달 수 있습니다.</p>
+    <p id="features-help">체크를 해제하면 서버의 기본 정책과 접근 권한을 따릅니다. 기존 토론에는 계속 댓글을 달 수 있습니다.</p>
   </fieldset>
   <h2>안내 문구</h2>
   <p id="notice-help">각 항목에 일반 텍스트를 4,096바이트까지 입력하세요. 비우면 안내를 표시하지 않습니다.</p>
+  <div class="manage-notices">
   {{range $key,$label := .Labels}}
-    <label for="config-{{$key}}">{{$label}}</label>
+    <div><label for="config-{{$key}}">{{$label}}</label>
     <textarea id="config-{{$key}}" name="{{$key}}" rows="2" maxlength="4096" aria-describedby="notice-help" {{if $.ReadOnly}}readonly{{end}}>{{index $.Config.Text $key}}</textarea>
+    </div>
   {{end}}
+  </div>
   {{if not .ReadOnly}}
     <label for="config-reason">변경 사유 (필수)</label>
     <input id="config-reason" name="reason" required>
-    <div class="actions"><button type="submit">설정 저장</button><a href="/admin#logo-settings">로고 변경</a></div>
+    <div class="actions"><button type="submit">{{template "icon" "save"}} 설정 저장</button><a href="/admin#logo-settings">로고 변경</a></div>
   {{end}}
 </form>
 {{template "footer" .}}{{end}}
 
 {{define "developer"}}{{template "header" .}}
-<h1>개발자 도구</h1>
+<h1>{{template "icon" "code"}} 개발자 도구</h1>
 {{template "managementNav" .}}
 <p><a href="/admin/config">공지·기능 설정</a> · <a href="/admin/audit_log?kind=config">설정 변경 이력</a></p>
 <h2>실행 상태</h2>
@@ -278,20 +292,24 @@
   <dt>회원 가입</dt><dd>{{if .Signup}}허용{{else}}중지{{end}}</dd>
   <dt>세션</dt><dd>유효 기간 내 {{.Sessions}}개 · 만료 {{.Expired}}개</dd>
 </dl>
-<nav class="manage-nav" aria-label="점검"><a href="/developer">새로고침</a>
+<div class="row">
+<nav class="manage-nav" aria-label="점검"><a href="/developer">{{template "icon" "refresh"}} 새로고침</a>
 {{if .Mongo}}<a href="/developer?check=1#checks">데이터 누락 검사</a>{{end}}</nav>
+{{if not .ReadOnly}}
+<form method="post" action="/developer" aria-label="세션 정리">{{template "csrf" .}}
+  <button class="secondary" type="submit" name="action" value="cleanup">만료된 세션만 정리</button>
+</form>
+{{end}}
+</div>
 {{with .Checks}}<h2 id="checks">검사 결과</h2><ul class="feed" role="list">
 {{range $name,$count := .}}<li>{{$name}} · {{$count}}건</li>{{end}}</ul>{{end}}
 {{if not .ReadOnly}}
-<form method="post" action="/developer" aria-label="세션 정리">{{template "csrf" .}}
-  <button type="submit" name="action" value="cleanup">만료된 세션만 정리</button>
-</form>
 <h2 id="renderer">문법 미리보기</h2>
 <p id="isolated">입력한 원문만 처리합니다. 문서 저장, 다른 문서 불러오기와 파일 조회는 하지 않습니다.</p>
 <form method="post" action="/developer#renderer" aria-labelledby="renderer">{{template "csrf" .}}
   <label for="dev-source">원문 (필수, 32 KiB 이내)</label>
   <textarea id="dev-source" rows="8" name="source" aria-describedby="isolated" maxlength="32768" required>{{.Source}}</textarea>
-  <div class="actions"><button type="submit" name="action" value="preview">변환 결과 보기</button></div>
+  <div class="actions"><button type="submit" name="action" value="preview">{{template "icon" "eye"}} 변환 결과 보기</button></div>
 </form>
 {{if .Source}}<p>원문 {{.SourceSize}}바이트 → HTML {{.ResultSize}}바이트</p>
 <div class="wiki-article">{{.Preview}}</div>
@@ -300,7 +318,7 @@
 {{template "footer" .}}{{end}}
 
 {{define "discuss"}}{{template "header" .}}
-{{if .Notifications}}<h1>사용자 토론 알림</h1>
+{{if .Notifications}}<h1>{{template "icon" "chat"}} 사용자 토론 알림</h1>
 <a href="/discuss/{{path .Title}}">내 사용자 문서의 토론 전체 보기</a>
 {{if and .Threads (not .ReadOnly)}}<form method="post" action="/member/notifications" aria-label="알림 확인">
 {{template "csrf" .}}<input type="hidden" name="seen" value="{{.Seen}}">
@@ -330,7 +348,7 @@
     <option value="closed" {{if eq .State "closed"}}selected{{end}}>닫힘</option>
     {{if .User.Admin}}<option value="deleted" {{if eq .State "deleted"}}selected{{end}}>삭제됨</option>{{end}}
   </select></div>
-  <button type="submit">검색</button>
+  <button type="submit">{{template "icon" "search"}} 검색</button>
 </form></search>
 {{end}}
 <ul class="feed" role="list">
@@ -341,7 +359,7 @@
 </ul>
 {{template "managePager" .}}
 {{if and .CanDiscuss (not .RecentDiscuss) (not .ReadOnly)}}
-<h2>새 토론</h2>
+<h2>{{template "icon" "chat"}} 새 토론</h2>
 <form action="/discuss/{{path .Title}}" method="post" aria-label="새 토론">
   {{template "csrf" .}}
   <label for="topic">주제 (필수)</label>
@@ -362,15 +380,15 @@
 <h1>{{.Thread.Topic}}</h1>
 {{if .Thread.Deleted}}<p class="notice">삭제된 토론입니다.</p>{{end}}
 {{if and .Thread.Request .CanEdit (not .Thread.Deleted) (not .ReadOnly)}}<p><a href="/edit/{{path .Title}}">{{template "icon" "edit"}} 요청을 검토하고 문서 편집</a></p>{{end}}
-<div class="row">
+<nav class="manage-nav" aria-label="토론 도구">
   <a href="/discuss/{{path .Title}}">{{template "icon" "list"}} {{.Title}} 토론 목록</a>
   {{if $moderate}}
-    {{if .Thread.Closed}}<a href="/admin?action=reopen&amp;target={{.Thread.ID}}">토론 다시 열기 설정</a>
+    {{if .Thread.Closed}}<a href="/admin?action=reopen&amp;target={{.Thread.ID}}#action">토론 다시 열기 설정</a>
     {{else}}<a href="/admin?action=close&amp;target={{.Thread.ID}}#action">토론 닫기 설정</a>
     {{if .Thread.Paused}}<a href="/admin?action=resume&amp;target={{.Thread.ID}}#action">토론 재개 설정</a>
     {{else}}<a href="/admin?action=pause&amp;target={{.Thread.ID}}#action">일시중지 설정</a>{{end}}{{end}}
   {{end}}
-</div>
+</nav>
 {{if $moderate}}
 <details>
   <summary>{{template "icon" "settings"}} 토론 관리</summary>
@@ -380,7 +398,7 @@
     <input type="hidden" name="action" value="{{if .Thread.Deleted}}restore_thread{{else}}delete_thread{{end}}">
     <label for="thread-reason">{{if .Thread.Deleted}}복구{{else}}삭제{{end}} 사유 (필수)</label>
     <input id="thread-reason" name="reason" required>
-    <div class="actions"><button type="submit">{{if .Thread.Deleted}}{{template "icon" "history"}} 토론 복구{{else}}{{template "icon" "trash"}} 토론 삭제{{end}}</button></div>
+    <div class="actions"><button type="submit" {{if not .Thread.Deleted}}class="danger"{{end}}>{{if .Thread.Deleted}}{{template "icon" "history"}} 토론 복구{{else}}{{template "icon" "trash"}} 토론 삭제{{end}}</button></div>
   </form>
   <form action="/admin" method="post" aria-label="토론 제목 변경">
     {{template "csrf" .}}
@@ -394,14 +412,15 @@
   </form>
 </details>
 {{end}}
-<ol class="feed" role="list">
+<ol class="feed discussion" role="list">
   {{range .Comments}}<li id="c-{{.Number}}">
-    <div class="row"><strong>{{with .Number}}<a href="#c-{{.}}">#{{.}}</a> {{end}}{{.Author}}</strong><span class="meta">{{template "time" .Time}}</span></div>
-    {{if and $moderate .Author (ne .Author "익명") (ne .Author $.User.Name)}}<a href="/admin?user={{.Author}}#users">사용자 관리</a>{{end}}
+    <div class="row"><strong>{{with .Number}}<a href="#c-{{.}}">#{{.}}</a> {{end}}{{.Author}}</strong>
+    {{if and $moderate .Author (ne .Author "익명") (ne .Author $.User.Name)}}<a href="/admin?user={{.Author}}#users" aria-label="{{.Author}} 사용자 관리">사용자 관리</a>{{end}}
+    <span class="meta">{{template "time" .Time}}</span></div>
     {{if .Hidden}}<p class="meta">관리자가 숨긴 의견입니다.</p>{{else}}<div class="comment">{{.Text}}</div>{{end}}
     {{if $moderate}}
     <details>
-      <summary>{{template "icon" "shield"}} {{if .Hidden}}의견 다시 표시{{else}}의견 숨기기{{end}}</summary>
+      <summary aria-label="{{.Number}}번 {{if .Hidden}}의견 다시 표시{{else}}의견 숨기기{{end}}">{{template "icon" "shield"}} {{if .Hidden}}의견 다시 표시{{else}}의견 숨기기{{end}}</summary>
       <form action="/admin" method="post" aria-label="{{.Number}}번 의견 관리">
         {{template "csrf" $}}
         <input type="hidden" name="target" value="{{$.Thread.ID}}">
@@ -415,8 +434,8 @@
     {{end}}
   </li>{{end}}
 </ol>
-{{if or .Thread.Closed .Thread.Deleted}}<p>종료된 토론입니다.</p>
-{{else if .Thread.Paused}}<p>일시중지된 토론입니다.</p>
+{{if or .Thread.Closed .Thread.Deleted}}<p class="notice">종료된 토론입니다.</p>
+{{else if .Thread.Paused}}<p class="notice">일시중지된 토론입니다.</p>
 {{else if and .CanDiscuss (not .ReadOnly)}}
 <form action="/thread/{{path .Thread.ID}}" method="post" aria-label="의견 등록">
   {{template "csrf" .}}{{template "comment" .}}

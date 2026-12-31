@@ -67,7 +67,7 @@ func TestPages(t *testing.T) {
 		if page != "edit" && notice >= 0 {
 			t.Fatalf("%s: unexpected edit notice", page)
 		}
-		for _, want := range []string{`src="/logos/default.png"`, `srcset="https://example.org/dark.png"`, `href="/assets/motion.css"`, `href="/assets/tools.css"`, `src="/assets/tools.js" defer`, `href="/Upload"`} {
+		for _, want := range []string{`src="/logos/default.png"`, `srcset="https://example.org/dark.png"`, `href="/assets/motion.css"`, `src="/assets/motion.js" defer`, `href="/assets/forms.css"`, `href="/assets/tools.css"`, `src="/assets/tools.js" defer`, `href="/Upload"`} {
 			if !strings.Contains(html, want) {
 				t.Errorf("%s: missing %s", page, want)
 			}

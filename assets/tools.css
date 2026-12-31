@@ -1,7 +1,14 @@
 #preferences { padding: .5rem .8rem; border-block-end: 1px solid var(--line) }
 #preferences :is(summary, label) { cursor: pointer; margin: 0; padding-block: .4rem; font-weight: inherit }
-#preferences small { display: block; margin-block: .35rem }
-#preferences select { background: var(--paper); color: inherit; border: 1px solid var(--field) }
+#preferences summary { font-weight: 600 }
+#preferences summary:hover, #preferences label:has(:checked) { color: var(--link) }
+#preferences label:has(input) { display: flex; align-items: center; gap: .55rem }
+#preferences label:has(:disabled) { cursor: default; color: var(--muted) }
+#preferences input { flex: none; margin: 0; inline-size: 1rem; block-size: 1rem }
+#preferences small { display: block; margin-block: .25rem .55rem; line-height: 1.7 }
+#preferences kbd { font: inherit; font-weight: 600; color: var(--ink) }
+#preferences details { border-block-start: 1px solid var(--line) }
+#preferences select { background: var(--paper); color: inherit; border: 1px solid var(--field); min-block-size: 2.25rem }
 .no-fold-motion .wiki-article details::details-content { transition: none }
 .table-nowrap .wiki-table :is(td, th) { white-space: nowrap }
 .hide-images .wiki-article img { display: none !important }
@@ -20,20 +27,49 @@ header.fixed-navbar { position: sticky; inset-block-start: 0; z-index: 3 }
   }
 }
 .members { columns: 15rem; padding-inline-start: 1.25rem }
-.members li { break-inside: avoid; padding-block: .15rem }
+.members li { break-inside: avoid; padding-block: .15rem; overflow-wrap: anywhere }
+.members li::marker { color: var(--muted) }
 .tools-filters, .edit-formats { display: flex; flex-wrap: wrap; align-items: end; gap: .5rem; margin-block-end: .75rem }
-.tools-filters div { min-inline-size: 0; max-inline-size: 100% }
-.tools-filters div:first-child { flex: 1 1 14rem }
-.tools-filters label { margin-block: .5rem .25rem; font-size: var(--small) }
-.edit-formats { gap: .25rem; margin-block-end: .35rem }
-main .edit-formats button {
-  padding: .25rem .5rem;
-  font-size: var(--small);
-  min-block-size: 2.25rem;
-  background: var(--canvas);
-  color: var(--ink);
+.tools-filters { margin-block-start: 1rem }
+.tools-filters > div { min-inline-size: 0; max-inline-size: 100%; flex: 0 1 11rem }
+.tools-filters > .tools-term { flex: 1 1 14rem }
+.tools-filters label { margin-block: 0 .25rem; color: var(--muted); font-size: var(--small) }
+@container (max-width: 44rem) {
+  .tools-filters > div { flex: 1 1 6rem }
+  .tools-filters > .tools-term { flex-basis: 100% }
 }
-main .edit-formats button:hover { color: var(--link); background: var(--canvas); text-decoration: underline }
+@container (max-width: 20rem) {
+  .tools-filters button { flex: auto }
+}
+.tools-list { font-variant-numeric: tabular-nums; overflow-wrap: anywhere }
+.tools-list > li { padding-block: .45rem }
+.tools-list .row { row-gap: .15rem }
+.tools-list .meta { margin: 0 }
+.tools-list .meta a, .tools-list .tools-links a { font-weight: 400; color: var(--link) }
+.tools-links { display: flex; gap: 1rem; font-size: var(--small) }
+.tools-links a { min-block-size: 1.6rem }
+.tools-summary { white-space: pre-wrap; font-size: var(--small); margin-block-start: .15rem }
+.edit-formats {
+  padding: .15rem;
+  gap: .15rem;
+  margin: 0;
+  background: var(--canvas);
+  border: 1px solid var(--field);
+  border-block-end: 0;
+  border-radius: .35rem .35rem 0 0;
+}
+main .edit-formats + textarea { border-start-start-radius: 0; border-start-end-radius: 0 }
+main .edit-formats button {
+  padding: .25rem .65rem;
+  font-size: var(--small);
+  min-block-size: 2rem;
+  background: transparent;
+  color: var(--ink);
+  font-weight: 500;
+}
+main .edit-formats button:first-child { font-weight: 700 }
+main .edit-formats button:nth-child(2) { font-style: italic }
+main .edit-formats button:hover { color: var(--link); background: var(--paper); text-decoration: underline }
 .quick-scroll:not([hidden]) {
   position: fixed;
   inset-inline-end: max(.5rem, (100vw - 83rem) / 2);
@@ -54,5 +90,8 @@ main .edit-formats button:hover { color: var(--link); background: var(--canvas);
   .quick-scroll a[href="#top"] { display: none }
 }
 @media (pointer: coarse) {
-  .quick-scroll a, main .edit-formats button { min-block-size: 3rem; min-inline-size: 3rem }
+  .tools-list > li.row { padding-block: .15rem }
+  .tools-links a { display: inline-flex; gap: .35rem; align-items: center; min-block-size: 2.75rem }
+  .quick-scroll a, main .edit-formats button { min-block-size: 2.75rem; min-inline-size: 2.75rem }
+  #preferences label:has(input) { min-block-size: 1.9rem }
 }

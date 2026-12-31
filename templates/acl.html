@@ -1,8 +1,11 @@
 {{define "aclFields"}}
-<label for="{{.}}-duration">기간 (시간, 0은 무기한)</label>
+<div class="fields">
+<div><label for="{{.}}-duration">기간 (시간, 0은 무기한)</label>
 <input type="number" id="{{.}}-duration" name="duration" list="acl-times" min="0" max="87600" value="0" required>
-<label for="{{.}}-reason">변경 사유 (필수)</label>
-<input id="{{.}}-reason" name="reason" required>
+</div>
+<div><label for="{{.}}-reason">변경 사유 (필수)</label>
+<input id="{{.}}-reason" name="reason" required></div>
+</div>
 {{end}}
 {{define "aclRecord"}}
 {{if ne .Action "reset"}}{{if .Until.IsZero}}무기한{{else}}{{date .Until}}까지{{end}}{{end}}
@@ -10,18 +13,19 @@
 {{end}}
 {{define "acl"}}{{template "header" .}}
 {{if .GroupOnly}}
-<h1>ACL 그룹 관리</h1>
-{{if .Error}}<p class="error" role="alert">{{.Error}}</p>{{else if .Saved}}<p class="notice" role="status">변경을 저장했습니다.</p>{{end}}
+<div class="row"><h1>{{template "icon" "users"}} ACL 그룹 관리</h1><a href="/admin">{{template "icon" "shield"}} 위키 관리</a></div>
 <p>등록된 그룹: {{range $name,$active := .Groups}}<strong>{{$name}}</strong> {{else}}없음{{end}}</p>
 {{else}}
 <div class="row"><h1>{{.Title}} 접근 권한</h1>{{if .CanRead}}<a href="/w/{{path .Title}}">{{template "icon" "file"}} 문서 보기</a>{{end}}</div>
-<p>문서 보호: {{if .Protected}}설정됨{{else}}해제됨{{end}}
+{{end}}
+{{if and .Saved (not .Error)}}<p class="notice" role="status">{{template "icon" "check"}} 변경을 저장했습니다.</p>{{end}}
+{{if not .GroupOnly}}
+<p>{{template "icon" "lock"}} 문서 보호: {{if .Protected}}설정됨{{else}}해제됨{{end}}
 {{if and .CanManage .CanRead}} · <a href="/admin?action={{if .Protected}}unprotect{{else}}protect{{end}}&amp;target={{.Title}}#action">보호 설정</a>{{end}}</p>
 <h2>내 권한</h2>
-<ul class="acl-access" role="list">{{range .Access}}<li>{{.Label}}: <strong>{{if .Allowed}}허용{{else}}제한{{end}}</strong></li>{{end}}</ul>
-{{if .Error}}<p class="error" role="alert">{{.Error}}</p>{{else if .Saved}}<p class="notice" role="status">변경을 저장했습니다.</p>{{end}}
+<ul class="acl-access" role="list">{{range .Access}}<li>{{.Label}} {{if .Allowed}}<strong class="allowed">허용</strong>{{else}}<strong>제한</strong>{{end}}</li>{{end}}</ul>
 <nav class="acl-access" aria-label="접근 권한 항목"><a href="#document">문서 ACL</a><a href="#namespace">이름공간 ACL</a>{{if .CanManage}}<a href="#acl-change">규칙 변경</a>{{end}}{{if .CanGroup}}<a href="/aclgroup">ACL 그룹 관리</a>{{end}}{{if .User.Admin}}<a href="#changes">변경 기록</a>{{end}}</nav>
-<p>기존 권한 안에서만 허용합니다. 이름공간과 문서 규칙을 모두 통과해야 합니다. 거부가 우선하며, 허용 규칙이 있으면 해당 작업은 조건에 맞는 대상만 할 수 있습니다.</p>
+<p class="meta">이름공간과 문서 규칙을 모두 통과해야 하며, 거부 규칙이 우선합니다. 허용 규칙이 있으면 조건에 맞는 대상만 기존 권한 안에서 작업할 수 있습니다.</p>
 <div class="acl-rules">
 <section><h2 id="document">문서 ACL</h2>
 {{range .DocumentACL}}<details>
@@ -43,24 +47,28 @@
 <form class="acl-form" method="post" action="/acl/{{path .Title}}" aria-labelledby="acl-change">
   <input type="hidden" name="csrf" value="{{.CSRF}}">
   <fieldset><legend>적용 범위</legend>
-    <input id="acl-document" type="radio" name="scope" value="document" checked><label for="acl-document">이 문서</label>
-    {{if .CanNamespace}}<input id="acl-namespace" type="radio" name="scope" value="namespace"><label for="acl-namespace">{{.Namespace}} 이름공간 전체</label>{{end}}
+    <label for="acl-document"><input id="acl-document" type="radio" name="scope" value="document" checked> 이 문서</label>
+    {{if .CanNamespace}}<label for="acl-namespace"><input id="acl-namespace" type="radio" name="scope" value="namespace"> {{.Namespace}} 이름공간 전체</label>{{end}}
   </fieldset>
-  <label for="acl-action">작업 (필수)</label>
+  <div class="fields">
+  <div><label for="acl-action">작업 (필수)</label>
   <select id="acl-action" name="action" required><option value="">작업 선택</option>{{range $value,$label := .Actions}}{{if or (ne $value "acl") $.CanNamespace}}<option value="{{$value}}">{{$label}}</option>{{end}}{{end}}</select>
-  <label for="acl-condition">대상 (필수)</label>
+  </div>
+  <div><label for="acl-condition">대상 (필수)</label>
   <select id="acl-condition" name="condition" required><option value="">대상 선택</option>{{range $value,$label := .Conditions}}<option value="{{$value}}">{{$label}}</option>{{end}}</select>
+  </div>
+  </div>
   <label for="acl-subject">사용자 또는 그룹 이름</label>
   <div class="meta" id="acl-hint">특정 사용자나 ACL 그룹을 선택한 경우에만 입력하세요.</div>
   <input id="acl-subject" name="subject" aria-describedby="acl-hint" autocapitalize="none" autocorrect="off" spellcheck="false">
-  <input type="checkbox" id="acl-not" name="not" value="1"><label for="acl-not">이 조건에 해당하지 않는 대상에 적용</label>
+  <label for="acl-not"><input type="checkbox" id="acl-not" name="not" value="1"> 이 조건에 해당하지 않는 대상에 적용</label>
   <fieldset><legend>처리 방법 (필수)</legend>
-    <input type="radio" id="acl-allow" name="effect" value="allow" required><label for="acl-allow">허용</label>
-    <input type="radio" id="acl-deny" name="effect" value="deny"><label for="acl-deny">거부</label>
-    <input type="radio" id="acl-reset" name="effect" value="reset"><label for="acl-reset">해제</label>
+    <label for="acl-allow"><input type="radio" id="acl-allow" name="effect" value="allow" required> 허용</label>
+    <label for="acl-deny"><input type="radio" id="acl-deny" name="effect" value="deny"> 거부</label>
+    <label for="acl-reset"><input type="radio" id="acl-reset" name="effect" value="reset"> 해제</label>
   </fieldset>
   {{template "aclFields" "acl"}}
-  <div class="actions"><button type="submit">규칙 저장</button></div>
+  <div class="actions"><button type="submit">{{template "icon" "save"}} 규칙 저장</button></div>
 </form>
 {{end}}
 {{end}}{{end}}
@@ -72,7 +80,7 @@
   <input type="hidden" name="effect" value="allow">
   <label for="group-new">새 그룹 이름 (필수)</label><input id="group-new" name="group" required>
   <label for="group-new-reason">생성 사유 (필수)</label><input id="group-new-reason" name="reason" required>
-  <div class="actions"><button type="submit">그룹 만들기</button></div>
+  <div class="actions"><button type="submit">{{template "icon" "plus"}} 그룹 만들기</button></div>
 </form></details>
 <h2 id="groups">그룹 구성원</h2>
 <p>모든 문서에서 공유합니다. 새 그룹 이름으로 사용자를 추가하면 그룹이 만들어집니다.</p>
@@ -84,13 +92,17 @@
 <form class="acl-form" method="post" action="/aclgroup" aria-labelledby="groups">
   <input type="hidden" name="csrf" value="{{.CSRF}}">
   <input type="hidden" name="scope" value="membership">
-  <label for="group-name">그룹 이름 (필수)</label>
+  <div class="fields">
+  <div><label for="group-name">그룹 이름 (필수)</label>
   <input id="group-name" name="group" list="acl-groups" required>
-  <label for="group-user">사용자 이름 (필수)</label>
+  </div>
+  <div><label for="group-user">사용자 이름 (필수)</label>
   <input id="group-user" name="subject" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+  </div>
+  </div>
   {{template "aclFields" "group"}}
-  <input type="checkbox" id="hidelog" name="hidelog" value="1"><label for="hidelog">공개 차단 기록에서 숨기기</label>
-  <div class="actions"><button type="submit" name="effect" value="allow" class="primary">추가·갱신</button><button type="submit" name="effect" value="reset">그룹에서 제외</button></div>
+  <label for="hidelog"><input type="checkbox" id="hidelog" name="hidelog" value="1"> 공개 차단 기록에서 숨기기</label>
+  <div class="actions"><button type="submit" name="effect" value="allow" class="primary">추가·갱신</button><button type="submit" name="effect" value="reset" class="secondary">그룹에서 제외</button></div>
 </form>
 {{end}}
 {{if .User.Admin}}

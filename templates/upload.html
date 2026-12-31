@@ -1,22 +1,23 @@
 {{define "upload"}}{{template "header" .}}
-<h1 id="upload-heading">파일 올리기</h1>
-{{if .ReadOnly}}<p class="notice">읽기 전용입니다.</p>
-{{else if not .User.ID}}<p class="notice">파일을 올리려면 <a href="/member/login?redirect=/Upload">로그인</a>해 주세요.</p>
-{{else if not .Enabled}}<p class="notice">파일 저장소가 설정되지 않았습니다.</p>
+<h1 id="upload-heading">{{template "icon" "upload"}} {{if .Base}}파일 교체{{else}}파일 올리기{{end}}</h1>
+{{if not .ReadOnly}}
+{{if not .User.ID}}<p class="notice">{{template "icon" "lock"}} 파일을 올리려면 <a href="/member/login?redirect=/Upload">로그인</a>해 주세요.</p>
+{{else if not .Enabled}}<p class="notice">{{template "icon" "info"}} 파일 저장소가 설정되지 않았습니다.</p>
 {{else}}
-<form method="post" action="/Upload" enctype="multipart/form-data" aria-labelledby="upload-heading">
+<form class="document-form" method="post" action="/Upload" enctype="multipart/form-data" aria-labelledby="upload-heading">
   <input type="hidden" name="csrf" value="{{.CSRF}}">
   <input type="hidden" name="base" value="{{.Base}}">
   {{if .Base}}<p class="notice">r{{.Base}}의 이미지를 교체합니다. 이전 이미지는 문서 역사에 남습니다.</p>{{end}}
   <label for="file">이미지 (필수)</label>
   <input id="file" type="file" name="file" accept="image/png,image/jpeg,image/webp" required aria-describedby="file-help">
-  <p class="meta" id="file-help">PNG, JPEG, WebP · 최대 10 MiB, 1,600만 화소. 위치 정보 등 사진에 담긴 개인정보를 지우고 올려 주세요.</p>
+  <small id="file-help">PNG, JPEG, WebP · 최대 10 MiB, 1,600만 화소.<br>위치 정보 등 사진에 담긴 개인정보를 지우고 올려 주세요.</small>
   <label for="filename">파일 이름</label>
   <input id="filename" name="title" value="{{.Filename}}" maxlength="180" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="name-help" {{if .Base}}readonly{{end}}>
-  <p class="meta" id="name-help">비워 두면 선택한 파일 이름을 사용합니다. 예: 사진.png</p>
+  <small id="name-help">{{if .Base}}교체할 때는 파일 이름을 바꿀 수 없습니다.{{else}}비워 두면 선택한 파일 이름을 사용합니다. 예: 사진.png{{end}}</small>
   <label for="description">설명 · 출처 · 이용 허락 조건</label>
   <textarea name="description" id="description" rows="6">{{.Description}}</textarea>
-  <button type="submit" class="primary">{{template "icon" "upload"}} {{if .Base}}파일 교체{{else}}파일 올리기{{end}}</button>
+  <div class="actions"><button type="submit" class="primary">{{template "icon" "upload"}} {{if .Base}}파일 교체{{else}}파일 올리기{{end}}</button></div>
 </form>
+{{end}}
 {{end}}
 {{template "footer" .}}{{end}}

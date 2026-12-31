@@ -127,7 +127,7 @@
   apply();
   prefs.hidden = false;
 
-  const text = document.querySelector('#editor textarea[name=text]');
+  const text = document.querySelector('#editor textarea[name=text], textarea#proposal');
   const formats = [
     ['b', '굵게', "'''", "'''"], ['i', '기울임', "''", "''"],
     ['k', '링크', '[[', ']]'], ['', '각주', '[* ', ']'], ['', '분류', '[[분류:', ']]']

@@ -1,9 +1,22 @@
-.rev-list { padding: 0; list-style: none }
+#proposal { font-family: ui-monospace, monospace; tab-size: 4; line-height: 1.6; block-size: clamp(14rem, 42vh, 32rem) }
+.request-agree { display: flex; align-items: baseline; gap: .5rem; font-weight: 400 }
+.request-agree + a { font-size: var(--small) }
+.rev-lines li {
+  display: grid;
+  grid-template-columns: 14rem minmax(0, 1fr);
+  gap: .15rem 1rem;
+  padding-block: .4rem;
+  overflow-wrap: anywhere;
+  font-size: var(--small);
+}
+.rev-lines span { color: var(--muted); font-variant-numeric: tabular-nums }
+.rev-lines code { white-space: pre-wrap }
+.rev-list { padding: 0; list-style: none; border-block-end: 1px solid var(--line) }
 .rev-list li {
   display: grid;
-  grid-template-columns: auto 1fr auto;
-  gap: .25rem 1rem;
-  padding-block: .8rem;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  gap: .15rem 1rem;
+  padding: .5rem;
   align-items: baseline;
   border-block-start: 1px solid var(--line);
   overflow-wrap: anywhere;
@@ -18,28 +31,37 @@
   overflow-wrap: anywhere;
 }
 .rev-tools, .rev-scroll { margin-block: 1rem }
+.rev-tools > span { margin-inline-start: auto }
+.rev-tools details { max-inline-size: 100% }
+.rev-tools details[open] { flex-basis: 100% }
+.rev-tools form.rev-tools { margin: .35rem 0 0; gap: .5rem }
+.rev-tools summary, .rev-mod summary { cursor: pointer; padding-block: .3rem; color: var(--link) }
+.rev-info + .rev-info { margin-block-start: .35rem }
 .rev-tools label, .rev-choice label { margin: 0; font-weight: 400 }
 .rev-tools input[type=number] { inline-size: 7rem }
 .rev-choice label { display: flex; gap: .3rem; align-items: center; min-block-size: 2rem; cursor: pointer }
 .rev-choice input { margin: 0; inline-size: 1rem; block-size: 1rem }
 .rev-info time, .rev-info span, .rev-tools span, .rev-choice { color: var(--muted) }
-.rev-links a { color: inherit; min-block-size: 1.6rem }
-.rev-links a:hover, .rev-choice label:has(:checked) { color: var(--link); text-decoration: underline }
-.rev-list li:has(:checked) { background: color-mix(in srgb,var(--accent) 6%,transparent) }
+.rev-links a { min-block-size: 1.6rem }
+.rev-choice label:has(:checked) { color: var(--link); font-weight: 600 }
+.rev-list li:has(:checked) { background: color-mix(in srgb,var(--accent) 9%,transparent); box-shadow: inset .18rem 0 var(--accent) }
 .rev-mod { grid-column: 2 / -1; font-size: var(--small) }
-.rev-summary { white-space: pre-wrap }
-.rev-scroll { overflow: auto; max-block-size: 70vh }
+.rev-summary { white-space: pre-wrap; font-size: var(--small) }
+.rev-scroll { overflow: auto; max-block-size: 70vh; border-block-end: 1px solid var(--line) }
 .rev-scroll table { border-spacing: 0; inline-size: 100%; font-size: var(--small) }
 .rev-scroll caption { text-align: start; padding-block-end: .45rem; font-weight: bold }
-.rev-scroll thead { position: sticky; inset-block-start: 0; background: var(--canvas) }
+.rev-scroll thead { position: sticky; inset-block-start: 0; z-index: 1; background: var(--canvas) }
 .rev-scroll :is(td,th) { padding: .15rem .4rem; text-align: right; vertical-align: top; font-variant-numeric: tabular-nums }
-.rev-scroll th { white-space: nowrap }
+.rev-scroll th { white-space: nowrap; padding-block: .4rem; border-block: 1px solid var(--line) }
+.rev-scroll td:not(:last-child) { border-inline-end: 1px solid var(--line); color: var(--muted) }
 .rev-scroll :is(td,th):last-child { inline-size: 100%; text-align: left }
 .rev-scroll td:last-child { white-space: pre-wrap; overflow-wrap: anywhere; font-family: monospace; tab-size: 4 }
 .rev-scroll .remove { background: color-mix(in srgb,#eb425b 16%,transparent) }
 .rev-scroll .add { background: color-mix(in srgb,#1bb573 18%,transparent) }
-@media (max-width: 54rem) {
-  .rev-list li { grid-template-columns: 1fr }
+@container (max-width: 46rem) {
+  .rev-list li, .rev-lines li { grid-template-columns: minmax(0, 1fr) }
   .rev-mod { grid-column: 1 }
   .rev-info { gap: .15rem .55rem }
+  .rev-tools > span { margin-inline-start: 0 }
+  .rev-links { gap: 0 1rem }
 }

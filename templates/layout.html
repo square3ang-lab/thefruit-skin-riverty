@@ -21,7 +21,9 @@
   <link rel="stylesheet" href="/assets/riverty.css">
   <link rel="stylesheet" href="/assets/motion.css">
   <link rel="stylesheet" href="/assets/tools.css">
+  <link rel="stylesheet" href="/assets/forms.css">
   <script src="/assets/tools.js" defer></script>
+  <script src="/assets/motion.js" defer></script>
   {{if eq .Page "admin" "manage" "developer" "config" "blockHistory" "discuss" "thread"}}<link rel="stylesheet" href="/assets/manage.css">{{end}}
   {{if eq .Page "acl"}}<link rel="stylesheet" href="/assets/acl.css">{{end}}
   {{if eq .Page "history" "revert" "diff" "authors" "contributions" "newRequest" "editRequest"}}<link rel="stylesheet" href="/assets/history.css">{{end}}
@@ -116,7 +118,7 @@
   {{with .SiteNotice}}<p class="notice">{{.}}</p>{{end}}
   {{with .PageNotice}}<p class="notice">{{.}}</p>{{end}}
   {{if .ReadOnly}}<p class="notice">{{template "icon" "lock"}} 읽기 전용입니다. 지금은 변경 사항을 저장할 수 없습니다.</p>{{end}}
-  {{with .Error}}<p role="alert" tabindex="-1" autofocus>{{template "icon" "warning"}} {{.}}</p>{{end}}
+  {{if ne .Page "error"}}{{with .Error}}<p role="alert" tabindex="-1" autofocus>{{template "icon" "warning"}} {{.}}</p>{{end}}{{end}}
   {{with .Message}}<p role="status">{{template "icon" "check"}} {{.}}</p>{{end}}
 {{end}}
 
@@ -124,7 +126,7 @@
 </main>
 {{with and (eq .Page "read") .Recent}}
 <aside aria-labelledby="recent">
-  <h2 id="recent"><a href="/RecentChanges">최근 변경 {{template "icon" "chevron-right"}}</a></h2>
+  <h2 id="recent"><a href="/RecentChanges">{{template "icon" "refresh"}} 최근 변경 {{template "icon" "chevron-right"}}</a></h2>
   <ol role="list">
     {{range .}}<li><a href="/w/{{path .Title}}" title="{{.Title}}">{{.Title}}</a><time datetime="{{.Time.Format "2006-01-02T15:04:05Z07:00"}}" title="{{date .Time}} KST · r{{.Rev}}">{{slice (date .Time) 5 16}}</time></li>{{end}}
   </ol>
