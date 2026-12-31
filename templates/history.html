@@ -16,24 +16,38 @@
 {{else}}<p>본문 변경 없음</p>{{end}}
 {{end}}
 
+{{define "revertLink"}}<a class="rev-revert" href="/revert/{{path .Title}}?uuid={{.ID}}" aria-label="r{{.Rev}} 이 리비전으로 되돌리기">이 리비전으로 되돌리기</a>{{end}}
+{{define "diffRevert"}}<a class="rev-revert" href="/revert/{{path .Title}}?uuid={{.ID}}">r{{.Rev}}로 되돌리기</a>{{end}}
+{{define "revertAccess"}}
+  {{if not .ReadOnly}}
+    {{if not .ShowRevert}}<a href="/acl/{{path .Title}}">되돌리기 권한이 없습니다. 접근 권한 확인</a>
+    {{else if not .CanRevert}}<span>되돌리려면 로그인이 필요합니다.</span>{{end}}
+  {{end}}
+{{end}}
+
 {{define "diff"}}{{template "header" .}}
-<div class="row"><h1>{{template "icon" "diff"}}{{.Title}} 판 비교</h1>
+<div class="row"><h1>{{.Title}} (비교)</h1>
   <nav aria-label="비교 탐색">
+    <a href="/w/{{path .Title}}">{{template "icon" "file"}} 문서</a>
     {{if .CanEdit}}<a href="/edit/{{path .Title}}">{{template "icon" "edit"}} 편집</a>{{end}}
     <a href="/discuss/{{path .Title}}">{{template "icon" "chat"}} 토론</a>
     <a href="/history/{{path .Title}}?from={{.Doc.Rev}}">{{template "icon" "history"}} 역사</a>
   </nav>
 </div>
 <div class="rev-tools">
-  {{if .Old.Rev}}<a href="/diff/{{path .Title}}?rev={{.Old.Rev}}">{{template "icon" "chevron-left"}} 기준 판의 변경</a>{{end}}
+  {{if .Old.Rev}}<a href="/diff/{{path .Title}}?rev={{.Old.Rev}}">{{template "icon" "chevron-left"}} r{{.Old.Rev}} 변경 내역</a>{{end}}
   {{if .Next}}<a href="/diff/{{path .Title}}?rev={{.Next}}">다음 변경 {{template "icon" "chevron-right"}}</a>
   <a href="/diff/{{path .Title}}?oldrev={{.Doc.Rev}}&amp;rev={{.Head}}">최신 판과 비교</a>{{end}}
+  {{if gt .Head 1}}{{template "revertAccess" .}}{{end}}
 </div>
-<div class="rev-info"><strong>기준</strong>{{template "diffMeta" .Old}}</div>
-<div class="rev-info"><strong>대상</strong>{{template "diffMeta" .Doc}}</div>
+<div class="rev-info"><strong>기준</strong>{{template "diffMeta" .Old}}
+  {{if and .ShowRevert .Old.Rev (not .Old.Deleted) (lt .Old.Rev .Head)}}{{template "diffRevert" .Old}}{{end}}
+</div>
+<div class="rev-info"><strong>대상</strong>{{template "diffMeta" .Doc}}
+  {{if and .ShowRevert (not .Doc.Deleted) (lt .Doc.Rev .Head) (ne .Doc.Rev .Old.Rev)}}{{template "diffRevert" .Doc}}{{end}}
+</div>
 {{if .FileChanged}}<p>첨부 파일이 변경되었습니다.</p>{{end}}
 {{template "lineDiff" .Diff}}
-{{if and .CanRevert .Old.Rev (not .Old.Deleted) (lt .Old.Rev .Head)}}<p><a href="/revert/{{path .Title}}?rev={{.Old.Rev}}">r{{.Old.Rev}}로 되돌리기</a></p>{{end}}
 {{template "footer" .}}{{end}}
 
 {{define "diffMeta"}}
@@ -42,15 +56,23 @@
 {{end}}
 
 {{define "revert"}}{{template "header" .}}
-<h1>{{template "icon" "history"}}{{.Title}} {{if .Recover}}복구{{else}}되돌리기{{end}}</h1>
-<p>현재 판(r{{.Base}}) 뒤에 r{{.Doc.Rev}}의 내용을 새 판으로 저장합니다. 기존 기록은 유지됩니다.</p>
-<a href="/diff/{{path .Title}}?oldrev={{.Base}}&amp;rev={{.Doc.Rev}}">{{template "icon" "diff"}} 저장할 변경 확인</a>
-<pre tabindex="0" role="region" aria-label="되돌릴 원문">{{.Doc.Text}}</pre>
+<div class="row"><h1>{{.Title}} ({{if .Recover}}복구{{else}}되돌리기{{end}})</h1>
+  <a href="/history/{{path .Title}}?from={{.Doc.Rev}}">{{template "icon" "history"}} 역사</a>
+</div>
+<p>현재 판(r{{.Base}}) 뒤에 r{{.Doc.Rev}}의 전체 내용을 새 판으로 저장합니다. 기존 기록은 유지됩니다.</p>
+<div class="rev-info"><strong>현재</strong>{{template "diffMeta" .Old}}</div>
+<div class="rev-info"><strong>복원할 내용</strong>{{template "diffMeta" .Doc}}</div>
+{{if .FileChanged}}<p class="notice">첨부 파일도 r{{.Doc.Rev}} 버전으로 바뀝니다.</p>{{end}}
+{{template "lineDiff" .Diff}}
+<details><summary>r{{.Doc.Rev}} 원문 보기</summary>
+  <pre tabindex="0" role="region" aria-label="되돌릴 원문">{{.Doc.Text}}</pre>
+</details>
 <form action="/revert/{{path .Title}}" method="post" aria-label="되돌리기">
   {{template "csrf" .}}
-  <input type="hidden" name="base" value="{{.Base}}"><input type="hidden" name="rev" value="{{.Doc.Rev}}">
-  {{template "summary" .}}
-  <div class="actions"><button type="submit">r{{.Doc.Rev}}로 {{if .Recover}}복구{{else}}되돌리기{{end}}</button><a href="/history/{{path .Title}}">취소</a></div>
+  <input type="hidden" name="base" value="{{.Base}}"><input type="hidden" name="uuid" value="{{.Doc.ID}}">
+  <label for="summary">편집 요약</label>
+  <input id="summary" name="summary" value="{{.Summary}}" maxlength="470" placeholder="되돌리는 이유를 적어 주세요.">
+  <div class="actions"><button type="submit">r{{.Doc.Rev}}로 {{if .Recover}}복구{{else}}되돌리기{{end}}</button><a href="/history/{{path .Title}}?from={{.Doc.Rev}}">취소</a></div>
 </form>
 {{template "footer" .}}{{end}}
 
@@ -77,64 +99,71 @@
 <div class="rev-tools">{{if .Newer}}<a href="?page={{.Newer}}">다음 기록</a>{{end}}
 {{if .Older}}<a href="?page={{.Older}}">이전 기록</a>{{end}}</div>
 {{template "footer" .}}{{end}}
+{{define "revisionPages"}}
+  <div class="rev-pages">
+    {{if .Newer}}<a href="?from={{.Newer}}">{{template "icon" "chevron-left"}} 이전</a>{{else}}<span>{{template "icon" "chevron-left"}} 이전</span>{{end}}
+    {{if .Older}}<a href="?from={{.Older}}">다음 {{template "icon" "chevron-right"}}</a>{{else}}<span>다음 {{template "icon" "chevron-right"}}</span>{{end}}
+  </div>
+  {{if .Newer}}<a href="/history/{{path .Title}}">최신 기록</a>{{end}}
+{{end}}
 {{define "history"}}{{template "header" .}}
-<div class="row"><h1>{{template "icon" "history"}}{{.Title}} 역사</h1>
+<div class="row"><h1>{{.Title}} (역사)</h1>
   <nav aria-label="문서 도구"><a href="/w/{{path .Title}}">{{template "icon" "file"}} 문서</a>
-    {{if .CanEdit}}<a href="/edit/{{path .Title}}">{{template "icon" "edit"}} 편집</a>{{end}}
+    <a href="/edit/{{path .Title}}">{{template "icon" "edit"}} 편집</a>
+    <a href="/discuss/{{path .Title}}">{{template "icon" "chat"}} 토론</a>
     <a href="/backlink/{{path .Title}}">{{template "icon" "link"}} 역링크</a></nav>
 </div>
-{{if .Recover}}<p>삭제된 문서입니다.{{if .CanRevert}} 복구하려는 판에서 ‘복구’를 선택하세요.{{end}}</p>{{end}}
-{{if .Rows}}
+{{if .Recover}}<p>삭제된 문서입니다.{{if .ShowRevert}} 복구할 판에서 ‘이 리비전으로 되돌리기’를 선택하세요.{{end}}</p>{{end}}
+{{if .Head}}
 <div class="rev-tools">
-  <form id="compare" action="/diff/{{path .Title}}" method="get">
-    <button type="submit">{{template "icon" "diff"}} 선택한 판 비교</button>
+  <form class="rev-jump" method="get" action="/history/{{path .Title}}" aria-label="판 번호로 이동">
+    <label for="jump-rev">리비전</label>
+    <input id="jump-rev" name="from" type="number" inputmode="numeric" min="1" max="{{.Head}}" required value="{{.Selected}}">
+    <button class="secondary" type="submit">이동</button>
   </form>
+  {{template "revisionPages" .}}
+  {{if .Rows}}<form id="compare" action="/diff/{{path .Title}}" method="get" aria-label="선택한 판 비교">
+    {{if not .Previous}}<input type="hidden" name="oldrev" value="0">{{end}}
+    <button type="submit">{{template "icon" "diff"}} 비교</button>
+  </form>{{end}}
   <details><summary>판 번호로 비교</summary>
-    <form class="rev-tools" action="/diff/{{path .Title}}" method="get">
+    <form class="rev-tools" action="/diff/{{path .Title}}" method="get" aria-label="판 번호로 비교">
       <label for="base-rev">기준</label><input id="base-rev" type="number" name="oldrev" min="0" max="{{.Head}}" required value="{{.Previous}}">
       <label for="target-rev">대상</label><input id="target-rev" type="number" name="rev" min="1" max="{{.Head}}" required value="{{.Selected}}">
       <button type="submit">비교</button>
     </form>
   </details>
-  <details><summary>판 번호로 이동</summary>
-    <form class="rev-tools" method="get" action="/history/{{path .Title}}">
-      <label for="jump-rev">시작 판</label><input id="jump-rev" name="from" type="number" min="1" max="{{.Head}}" required>
-      <button type="submit">이동</button>
-    </form>
-  </details>
-  <span>한국 시간 · 본문 크기(바이트)</span>
+  {{if gt .Head 1}}{{template "revertAccess" .}}{{end}}
 </div>
-{{if not .Previous}}<label for="empty-rev"><input id="empty-rev" form="compare" type="radio" name="oldrev" value="0" checked> 빈 문서를 기준으로 비교</label>{{end}}
 {{end}}
 <ol class="rev-list" role="list">
 {{range .Rows}}
   <li id="r{{.Rev}}">
-    <div class="rev-choice">
-      <label for="old-{{.Rev}}"><input id="old-{{.Rev}}" type="radio" form="compare" name="oldrev" value="{{.Rev}}" {{if eq $.Previous .Rev}}checked{{end}} aria-label="r{{.Rev}} 기준">기준</label>
-      <label for="new-{{.Rev}}"><input id="new-{{.Rev}}" type="radio" form="compare" name="rev" value="{{.Rev}}" {{if eq $.Selected .Rev}}checked{{end}} aria-label="r{{.Rev}} 대상">대상</label>
-    </div>
-    <div>
-      <div class="rev-info">
+    <div class="rev-info">
+        <div class="rev-choice">
+          {{if $.Previous}}<label for="old-{{.Rev}}" title="r{{.Rev}} 기준"><input id="old-{{.Rev}}" type="radio" form="compare" name="olduuid" value="{{.ID}}" {{if eq $.Previous .Rev}}checked{{end}} aria-label="r{{.Rev}} 기준"></label>{{end}}
+          <label for="new-{{.Rev}}" title="r{{.Rev}} 대상"><input id="new-{{.Rev}}" type="radio" form="compare" name="uuid" value="{{.ID}}" {{if eq $.Selected .Rev}}checked{{end}} aria-label="r{{.Rev}} 대상"></label>
+        </div>
         {{if .Deleted}}<strong>r{{.Rev}} 삭제</strong>{{else}}<strong><a href="/w/{{path $.Title}}?rev={{.Rev}}">r{{.Rev}}</a></strong>{{end}}
         {{template "time" .Time}} <span>{{.Size}} B{{if .Delta}} ({{.Delta}}){{end}}</span>
         {{if eq .Action "move"}}이동{{else if eq .Action "revert"}}되돌림{{else if eq .Rev 1}}새 문서{{end}}
         {{if .Troll}}<strong>반달로 표시됨</strong>{{end}}
         {{template "author" .Author}}
-      </div>
-      {{if .SummaryHidden}}<span>편집 요약 숨김</span>{{end}}
-      {{with .Summary}}<div class="rev-summary">{{.}}</div>{{end}}
     </div>
     <div class="rev-links">
-      {{if .Delta}}<a href="/diff/{{path $.Title}}?rev={{.Rev}}" aria-label="r{{.Rev}} 차이">차이</a>{{end}}
       {{if not .Deleted}}
-        <a href="/raw/{{path $.Title}}?rev={{.Rev}}" aria-label="r{{.Rev}} 원문">원문</a>
-        <a href="/blame/{{path $.Title}}?rev={{.Rev}}" aria-label="r{{.Rev}} 줄별 기여">줄별 기여</a>
-        {{if and $.CanRevert (lt .Rev $.Head)}}<a href="/revert/{{path $.Title}}?rev={{.Rev}}" aria-label="r{{.Rev}} {{if $.Recover}}복구{{else}}되돌리기{{end}}">{{if $.Recover}}복구{{else}}되돌리기{{end}}</a>{{end}}
+        <a href="/w/{{path $.Title}}?uuid={{.ID}}" aria-label="r{{.Rev}} 보기">보기</a>
+        <a href="/raw/{{path $.Title}}?uuid={{.ID}}" aria-label="r{{.Rev}} RAW">RAW</a>
+        <a href="/blame/{{path $.Title}}?uuid={{.ID}}" aria-label="r{{.Rev}} Blame">Blame</a>
+        {{if and $.ShowRevert (lt .Rev $.Head)}}{{template "revertLink" .}}{{end}}
       {{end}}
+      {{if .Delta}}<a href="/diff/{{path $.Title}}?uuid={{.ID}}" aria-label="r{{.Rev}} 비교">비교</a>{{end}}
     </div>
+    {{if .SummaryHidden}}<span class="rev-summary">편집 요약 숨김</span>{{end}}
+    {{with .Summary}}<div class="rev-summary">{{.}}</div>{{end}}
     {{if and $.CanHide (not .FileKey)}}
     <details class="rev-mod"><summary>r{{.Rev}} 관리</summary>
-      <form method="post" action="/admin">{{template "csrf" $}}
+      <form method="post" action="/admin" aria-label="r{{.Rev}} 관리">{{template "csrf" $}}
         <input type="hidden" name="target" value="{{$.Title}}"><input type="hidden" name="number" value="{{.Rev}}">
         <label for="hide-{{.Rev}}">관리 사유</label><input id="hide-{{.Rev}}" name="reason" required>
         <div class="actions">
@@ -148,12 +177,11 @@
 {{else}}<li>표시할 편집 기록이 없습니다.</li>{{end}}
 </ol>
 <div class="rev-tools">
-  {{if gt (len .Rows) 5}}<button type="submit" form="compare">{{template "icon" "diff"}} 선택한 판 비교</button>{{end}}
-  {{if .Newer}}<a href="/history/{{path .Title}}">최신 기록</a><a href="?from={{.Newer}}">다음 기록</a>{{end}}
-  {{if .Older}}<a href="?from={{.Older}}">이전 기록</a>{{end}}
+  {{if and .Rows (gt (len .Rows) 5)}}<button type="submit" form="compare">{{template "icon" "diff"}} 선택한 판 비교</button>{{end}}
+  {{if or .Older .Newer}}{{template "revisionPages" .}}{{end}}
 </div>
 {{if .CanHide}}<details><summary>숨긴 판 다시 공개</summary>
-  <form method="post" action="/admin">{{template "csrf" .}}
+  <form method="post" action="/admin" aria-label="숨긴 판 다시 공개">{{template "csrf" .}}
     <input type="hidden" name="target" value="{{.Title}}">
     <label for="show-number">판 번호</label><input id="show-number" type="number" min="1" name="number" required>
     <label for="show-reason">공개 사유</label><input id="show-reason" name="reason" required>

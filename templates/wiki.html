@@ -41,7 +41,19 @@
   </nav>
 </div>
 {{with .RedirectFrom}}<p class="notice redirect-notice"><a href="/w/{{path .}}?noredirect=1">{{.}}</a> 문서에서 넘어옴 · <a href="/edit/{{path .}}">넘겨주기 문서 편집</a></p>{{end}}
-{{if .Historical}}<p class="notice">이전 판입니다. <a href="/w/{{path .Title}}">최신 판 보기</a>{{if .CanRevert}} · <a href="/revert/{{path .Title}}?rev={{.Doc.Rev}}">이 판으로 되돌리기</a>{{end}}</p>{{end}}
+{{if .Historical}}
+<nav class="notice rev-nav" aria-label="리비전 탐색">
+  <strong>r{{.Doc.Rev}}{{if eq .Doc.Rev .Head}} (최신 판){{end}}</strong>
+  {{if .Previous}}<a href="/w/{{path .Title}}?rev={{.Previous}}">이전 판</a>{{end}}
+  {{if .Next}}<a href="/w/{{path .Title}}?rev={{.Next}}">다음 판</a>{{end}}
+  {{if lt .Doc.Rev .Head}}<a href="/w/{{path .Title}}">{{if .Recover}}현재 문서{{else}}최신 판 보기{{end}}</a>{{end}}
+  {{if or .Previous (eq .Doc.Rev 1)}}<a href="/diff/{{path .Title}}?rev={{.Doc.Rev}}">비교</a>{{end}}
+  {{if lt .Doc.Rev .Head}}
+    {{if .ShowRevert}}{{template "revertLink" .Doc}}{{end}}
+    {{template "revertAccess" .}}
+  {{end}}
+</nav>
+{{end}}
 {{if and .Doc.Rev (not .Missing)}}
 <div class="meta doc-meta">{{if not .Historical}}최근 수정: {{end}}{{template "time" .Doc.Time}} · r{{.Doc.Rev}} · {{template "author" .Doc.Author}}</div>
 <article class="wiki-article">

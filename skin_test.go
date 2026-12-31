@@ -16,10 +16,12 @@ func TestPages(t *testing.T) {
 	}).ParseGlob("templates/*.html"))
 	type data = map[string]any
 	now := time.Date(2026, 12, 31, 15, 8, 6, 0, time.UTC)
-	doc := data{"Title": "도움말:편집/연습", "Rev": 8, "Time": now, "Author": "편집자", "Text": "</textarea><script>bad()</script>"}
+	doc := data{"Title": "도움말:편집/연습", "ID": "v8", "Rev": 8, "Time": now, "Author": "편집자", "Text": "</textarea><script>bad()</script>"}
+	old := data{"Title": doc["Title"], "ID": "v7", "Rev": 7, "Time": now, "Author": "편집자", "Delta": "+1"}
 	thread := data{"Title": doc["Title"], "ID": "abc", "Time": now, "Topic": "문서 정리", "Author": "편집자"}
 	view := data{
 		"Site": "예시위키", "Title": doc["Title"], "Doc": doc, "Rows": []data{doc}, "Recent": []data{doc},
+		"Head": 8, "Selected": 8, "Previous": 7, "Old": old, "CanRevert": true, "ShowRevert": true,
 		"Logo": "/logos/default.png", "LogoDark": "https://example.org/dark.png",
 		"HTML":       template.HTML(`<h2 class="wiki-heading">편집 방법</h2><p>본문에서 바꿀 부분을 찾고 편집 요약을 남겨 주세요.</p>`),
 		"EditNotice": template.HTML(`<p>출처를 적어 주세요.</p>`),
@@ -34,6 +36,11 @@ func TestPages(t *testing.T) {
 	view["SiteNotice"], view["PageNotice"], view["CopyrightText"] = "<전역>", "<안내>", "<저작권>"
 	for _, page := range strings.Fields("read edit history revert recent search error login signup admin manage developer config discuss mypage blockHistory starred acl upload changeTitle diff special license newRequest editRequest editRequests batchRevert authors contributions thread") {
 		view["Page"] = page
+		if page == "history" {
+			view["Rows"] = []data{doc, old}
+		} else {
+			view["Rows"] = []data{doc}
+		}
 		developer := page == "developer" || page == "config"
 		view["User"].(data)["Developer"] = developer
 		if page == "thread" {
@@ -44,6 +51,22 @@ func TestPages(t *testing.T) {
 			t.Fatal(page, err)
 		}
 		html := buf.String()
+		if page == "history" {
+			for _, want := range []string{`name="from"`, `name="olduuid" value="v7" checked`, `name="uuid" value="v8" checked`, `>보기</a>`, `>RAW</a>`, `>Blame</a>`, `>비교</a>`, `?uuid=v7" aria-label="r7 이 리비전으로 되돌리기"`} {
+				if !strings.Contains(html, want) {
+					t.Errorf("history missing %s", want)
+				}
+			}
+			if strings.Count(html, `href="/revert/`) != 1 {
+				t.Error("only earlier revisions can be restored")
+			}
+		}
+		if page == "revert" && (!strings.Contains(html, `name="uuid" value="v8"`) || !strings.Contains(html, `name="base" value="6"`)) {
+			t.Error("restore must preserve target and current revision")
+		}
+		if page == "diff" && (!strings.Contains(html, `?uuid=v7">r7로 되돌리기`) || strings.Contains(html, `?uuid=v8">r8로 되돌리기`)) {
+			t.Error("comparison must offer the older revision, never the head")
+		}
 		if page == "read" {
 			for _, want := range []string{`>문서 도구 `, `id="doc-tools"`, "문서 이동", "문서 삭제", "원문 보기", "역링크", "줄별 기여자", "접근 권한", "편집 요청 목록", "보호 설정"} {
 				if !strings.Contains(html, want) {

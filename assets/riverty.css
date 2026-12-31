@@ -323,6 +323,9 @@ pre, blockquote, .notice, [role=alert], [role=status] {
 pre { max-block-size: 50dvh; box-sizing: border-box }
 [role=alert] { color: var(--error); border-color: currentColor }
 
+.rev-nav { display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: center }
+.rev-revert { font-weight: 700 }
+
 /* Forms */
 .login { max-inline-size: 26rem }
 label { display: block; margin-block: .85rem .3rem; font-weight: 600 }
