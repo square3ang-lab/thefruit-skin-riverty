@@ -35,6 +35,10 @@ func TestPages(t *testing.T) {
 			t.Fatal(page, err)
 		}
 		html := buf.String()
+		if !strings.Contains(html, `href="https://github.com/square3ang/the-fruit"`) ||
+			!strings.Contains(html, `href="https://github.com/square3ang-lab/thefruit-skin-riverty"`) {
+			t.Fatalf("%s: missing source links", page)
+		}
 		if strings.Contains(html, "<script>") || strings.Contains(html, "ZgotmplZ") || strings.Count(html, "<h1") != 1 ||
 			strings.Count(html, `method="post"`) != strings.Count(html, `name="csrf" value="test-token"`) {
 			t.Fatal(page, html)

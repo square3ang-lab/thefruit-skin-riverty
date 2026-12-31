@@ -1,6 +1,6 @@
-# KoballWiki Riverty
+# Riverty for thefruit
 
-코볼위키용 Go `html/template` 스킨입니다. Riverty의 파란 탐색 막대와 최근 변경 사이드바를 유지하고, 문서와 토론에서 관리 작업으로 바로 이동할 수 있게 구성했습니다.
+코볼위키에서 사용하는 [thefruit](https://github.com/square3ang/the-fruit)용 Go `html/template` 스킨입니다. Riverty의 파란 탐색 막대와 최근 변경 사이드바를 유지하고, 문서와 토론에서 관리 작업으로 바로 이동할 수 있게 구성했습니다.
 
 ## 연결
 
@@ -13,6 +13,6 @@
 
 ## 출처 및 라이선스
 
-2026-12-31, KoballWiki 기여자들이 [Riverty](https://github.com/square3ang-lab/thetree-skin-riverty) 스킨을 Go 템플릿과 CSS로 다시 작성했습니다. 원작은 [Librewiki](https://librewiki.net/)의 [Liberty Skin](https://gitlab.com/librewiki/Liberty-MW-Skin)입니다.
+2026-12-31, 코볼위키 기여자들이 [Riverty](https://github.com/square3ang-lab/thetree-skin-riverty) 스킨을 Go 템플릿과 CSS로 다시 작성했습니다. 원작은 [Librewiki](https://librewiki.net/)의 [Liberty Skin](https://gitlab.com/librewiki/Liberty-MW-Skin)입니다.
 
 스킨은 [GNU GPL 버전 3](LICENSE)을 따릅니다. 위키 문서 및 업로드 파일의 이용 조건은 별도입니다. 기존 엔진의 소스, 번들 폰트 및 외부 UI 라이브러리는 포함하지 않습니다.

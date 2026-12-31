@@ -1,4 +1,4 @@
-/* KoballWiki Riverty, 2026-12-31. Based on Riverty / Librewiki Liberty. GPL-3.0. */
+/* Riverty for thefruit, 2026-12-31. Based on Riverty / Librewiki Liberty. GPL-3.0. */
 :root {
   --paper: #fff;
   --canvas: #f1f5fa;
@@ -84,6 +84,7 @@ h3, h4, h5, h6 { font-size: 1rem }
 small, .meta, footer { color: var(--muted); font-size: var(--small) }
 .meta { margin-block-start: .35rem }
 footer { padding-block: 1.5rem 2rem }
+footer.row nav a { text-decoration: underline }
 .wiki-article { margin-block-start: 1.25rem; padding-block-start: 1rem; border-block-start: 1px solid var(--line); line-height: 1.85 }
 .wiki-article > :first-child { margin-block-start: 0 }
 .wiki-article p, .comment { max-inline-size: 65ch }
