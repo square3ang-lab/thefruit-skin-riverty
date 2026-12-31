@@ -1,0 +1,70 @@
+.wiki-article sup > a[href^="#fn-"] {
+  padding: .2em .12em;
+  text-decoration: none;
+  line-height: 1;
+}
+.wiki-article sup > a[href^="#fn-"]:is(:hover, :focus-visible, [aria-expanded=true]),
+.wiki-article sup:target > a {
+  text-decoration: underline;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.footnote-preview {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  box-sizing: border-box;
+  inline-size: max-content;
+  max-inline-size: min(26rem, 100% - 1rem);
+  max-block-size: 42dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: .75rem .9rem .35rem;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: .4rem;
+  box-shadow: 0 3px 14px #0002;
+  font: normal var(--small)/1.6 "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.footnote-preview.touch {
+  inset: 0;
+  margin: auto;
+  max-block-size: 70dvh;
+  font-size: 1rem;
+}
+.footnote-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-block-start: .35rem;
+}
+.footnote-actions :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2rem;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--muted);
+  background: transparent;
+  text-decoration: none;
+  cursor: pointer;
+}
+.footnote-actions :is(a, button):is(:hover, :focus-visible) {
+  color: var(--link);
+  text-decoration: underline;
+}
+@media (pointer: coarse) {
+  .wiki-article sup > a[href^="#fn-"] { padding: .35em }
+  .footnote-actions :is(a, button) { min-block-size: 44px; min-inline-size: 44px }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .footnote-preview:popover-open { transition: opacity .14s }
+  @starting-style {
+    .footnote-preview:popover-open { opacity: 0 }
+  }
+}

@@ -19,6 +19,16 @@
   <link rel="search" type="application/opensearchdescription+xml" title="{{.Site}}" href="/opensearch.xml">
   <script src="/assets/theme.js"></script>
   <link rel="stylesheet" href="/assets/riverty.css">
+  <link rel="stylesheet" href="/assets/motion.css">
+  <link rel="stylesheet" href="/assets/tools.css">
+  <script src="/assets/tools.js" defer></script>
+  {{if eq .Page "admin" "manage" "developer" "config" "blockHistory" "discuss" "thread"}}<link rel="stylesheet" href="/assets/manage.css">{{end}}
+  {{if eq .Page "acl"}}<link rel="stylesheet" href="/assets/acl.css">{{end}}
+  {{if eq .Page "history" "revert" "diff" "authors" "contributions" "newRequest" "editRequest"}}<link rel="stylesheet" href="/assets/history.css">{{end}}
+  {{if eq .Page "read" "edit" "newRequest" "editRequest" "developer"}}
+  <link rel="stylesheet" href="/assets/footnotes.css">
+  <script src="/assets/footnotes.js" defer></script>
+  {{end}}
 </head>
 <body id="top">
 <a class="skip" href="#content">본문 바로가기</a>
@@ -32,13 +42,27 @@
       <div class="dropdown">
         <button type="button" popovertarget="tools" aria-controls="tools" title="도구">{{template "icon" "settings"}}<span class="nav-label">도구</span>{{template "icon" "chevron-down"}}</button>
         <div class="dropdown-panel" id="tools" popover>
-          <label class="theme-picker" hidden>{{template "icon" "sun"}} 테마
+          {{if .User.Admin}}<a href="/admin">{{template "icon" "shield"}} 위키 관리</a>{{end}}
+          {{if .User.Developer}}
+          <a href="/admin/developer">{{template "icon" "code"}} 개발자 도구</a>
+          <a href="/admin/grant">{{template "icon" "shield"}} 권한 설정</a>
+          <a href="/admin/manage_account">{{template "icon" "users"}} 계정 관리</a>
+          <a href="/admin/login_history">{{template "icon" "clock"}} 로그인 기록 조회</a>
+          {{end}}
+          {{if .User.Admin}}<a href="/aclgroup">{{template "icon" "lock"}} ACL 그룹</a>{{end}}
+          {{if .User.Developer}}
+          <a href="/admin/batch_revert">{{template "icon" "history"}} 일괄 되돌리기</a>
+          <a href="/admin/audit_log">{{template "icon" "list"}} 감사 기록</a>
+          <a href="/admin/config">{{template "icon" "settings"}} 위키 설정</a>
+          {{end}}
+          <label class="theme-picker" for="theme" hidden>{{template "icon" "sun"}} 테마
             <select id="theme">
               <option value="system">시스템 설정</option>
               <option value="light">라이트</option>
               <option value="dark">다크</option>
             </select>
           </label>
+          {{template "preferences" .}}
           <a href="/Upload">{{template "icon" "upload"}} 파일 올리기</a>
           <a href="/NeededPages">{{template "icon" "edit"}} 작성이 필요한 문서</a>
           <a href="/OrphanedPages">{{template "icon" "file"}} 고립된 문서</a>
@@ -50,7 +74,6 @@
           <a href="/RandomPage">{{template "icon" "shuffle"}} 무작위 문서 목록</a>
           <a href="/BlockHistory">{{template "icon" "ban"}} 차단 내역</a>
           <a href="/License">{{template "icon" "book"}} 라이선스</a>
-          {{if .User.Admin}}<a href="/admin">{{template "icon" "shield"}} 위키 관리</a>{{end}}
         </div>
       </div>
     </nav>
@@ -68,8 +91,18 @@
         <div class="dropdown-panel" id="account" popover>
           <strong>{{.User.Name}}</strong>
           <a href="/member/mypage">{{template "icon" "user"}} 내 정보</a>
+          <a href="/w/사용자:{{path .User.Name}}">{{template "icon" "file"}} 내 사용자 문서</a>
           <a href="/member/starred_documents">{{template "icon" "star"}} 내 문서함</a>
-          {{if .User.Admin}}<a href="/admin">{{template "icon" "shield"}} 위키 관리</a>{{end}}
+          <a href="/member/notifications">{{template "icon" "chat"}} 토론 알림{{if .TalkUpdates}} · 새 의견{{end}}</a>
+          {{if and .User.ID (ne .User.ID "demo")}}
+          <a href="/contribution/{{path .User.ID}}/document">{{template "icon" "history"}} 내 문서 기여</a>
+          <a href="/contribution/{{path .User.ID}}/discuss">{{template "icon" "chat"}} 내 토론 기여</a>
+          <a href="/contribution/{{path .User.ID}}/edit_request">{{template "icon" "edit"}} 내 편집 요청{{if .RequestUpdates}} · 새 처리 결과{{end}}</a>
+          {{else}}
+          <a href="/contribution/{{path .User.Name}}">{{template "icon" "history"}} 내 문서 기여</a>
+          <a href="/RecentDiscuss?author={{.User.Name}}">{{template "icon" "chat"}} 내 토론 기여</a>
+          <a href="/edit_requests?mine=1">{{template "icon" "edit"}} 내 편집 요청{{if .RequestUpdates}} · 새 처리 결과{{end}}</a>
+          {{end}}
           <form action="/member/logout" method="post" aria-label="로그아웃">
             {{template "csrf" .}}<button type="submit">{{template "icon" "logout"}} 로그아웃</button>
           </form>
@@ -80,6 +113,8 @@
 </header>
 <div class="wrap layout">
 <main id="content" tabindex="-1">
+  {{with .SiteNotice}}<p class="notice">{{.}}</p>{{end}}
+  {{with .PageNotice}}<p class="notice">{{.}}</p>{{end}}
   {{if .ReadOnly}}<p class="notice">{{template "icon" "lock"}} 읽기 전용입니다. 지금은 변경 사항을 저장할 수 없습니다.</p>{{end}}
   {{with .Error}}<p role="alert" tabindex="-1" autofocus>{{template "icon" "warning"}} {{.}}</p>{{end}}
   {{with .Message}}<p role="status">{{template "icon" "check"}} {{.}}</p>{{end}}
@@ -87,21 +122,22 @@
 
 {{define "footer"}}
 </main>
-{{with .Recent}}
+{{with and (eq .Page "read") .Recent}}
 <aside aria-labelledby="recent">
-  <div class="row"><h2 id="recent">{{template "icon" "refresh"}} 최근 변경</h2><a href="/RecentChanges">전체 보기 {{template "icon" "chevron-right"}}</a></div>
+  <h2 id="recent"><a href="/RecentChanges">최근 변경 {{template "icon" "chevron-right"}}</a></h2>
   <ol role="list">
     {{range .}}<li><a href="/w/{{path .Title}}" title="{{.Title}}">{{.Title}}</a><time datetime="{{.Time.Format "2006-01-02T15:04:05Z07:00"}}" title="{{date .Time}} KST · r{{.Rev}}">{{slice (date .Time) 5 16}}</time></li>{{end}}
   </ol>
 </aside>
 {{end}}
 </div>
-<footer class="wrap row">
+<footer class="wrap row" id="bottom">
   <div>
     <nav aria-label="소스 코드">
-      <a href="https://github.com/square3ang/the-fruit">{{template "icon" "code"}} thefruit 엔진 소스 코드 (AGPLv3)</a>
-      <a href="https://github.com/square3ang-lab/thefruit-skin-riverty">{{template "icon" "code"}} Riverty 스킨 소스 코드 (GPLv3)</a>
+      <a href="https://github.com/square3ang/the-fruit">thefruit 소스 (AGPLv3)</a>
+      <a href="https://github.com/square3ang-lab/thefruit-skin-riverty">Riverty 소스 (GPLv3)</a>
     </nav>
+    {{with .CopyrightText}}<p>{{.}}</p>{{end}}
     {{.Site}} · 원작 <a href="https://github.com/square3ang-lab/thetree-skin-riverty">Riverty</a> / <a href="https://gitlab.com/librewiki/Liberty-MW-Skin">Liberty by Librewiki</a>
   </div>
   <a href="#top">{{template "icon" "arrow-up"}} 맨 위로</a>

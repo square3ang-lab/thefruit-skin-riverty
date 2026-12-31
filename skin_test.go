@@ -27,10 +27,15 @@ func TestPages(t *testing.T) {
 		"CanChangePassword": true, "CanGrant": true, "Member": data{"Name": "편집자"}, "Enabled": true,
 		"Titles": []string{"도움말:문서"}, "CanMove": true, "CanDelete": true, "Older": 3, "CanHideRevision": true,
 		"Base": 6, "Threads": []data{thread}, "Comments": []data{doc}, "Action": "protect", "Target": doc["Title"],
-		"Audit": []data{{"Action": "block", "Time": now, "Until": time.Time{}, "Actor": "운영자", "Target": "사용자", "Reason": "문서 훼손"}},
+		"CheckedAt": now, "Started": now,
+		"Request": data{"Created": now, "Author": doc["Author"], "Status": "open"},
+		"Audit":   []data{{"Action": "block", "Time": now, "Until": time.Time{}, "Actor": "운영자", "Target": "사용자", "Reason": "문서 훼손"}},
 	}
-	for _, page := range strings.Fields("read edit history revert recent search error login signup admin discuss mypage blockHistory starred acl upload changeTitle diff special license requestEdit batchRevert authors contributions thread") {
+	view["SiteNotice"], view["PageNotice"], view["CopyrightText"] = "<전역>", "<안내>", "<저작권>"
+	for _, page := range strings.Fields("read edit history revert recent search error login signup admin manage developer config discuss mypage blockHistory starred acl upload changeTitle diff special license newRequest editRequest editRequests batchRevert authors contributions thread") {
 		view["Page"] = page
+		developer := page == "developer" || page == "config"
+		view["User"].(data)["Developer"] = developer
 		if page == "thread" {
 			view["Thread"] = thread
 		}
@@ -39,6 +44,11 @@ func TestPages(t *testing.T) {
 			t.Fatal(page, err)
 		}
 		html := buf.String()
+		for _, text := range []string{"&lt;전역&gt;", "&lt;안내&gt;", "&lt;저작권&gt;"} {
+			if !strings.Contains(html, text) {
+				t.Errorf("%s: missing escaped notice %s", page, text)
+			}
+		}
 		if !strings.Contains(html, `href="https://github.com/square3ang/the-fruit"`) ||
 			!strings.Contains(html, `href="https://github.com/square3ang-lab/thefruit-skin-riverty"`) {
 			t.Fatalf("%s: missing source links", page)
@@ -57,9 +67,37 @@ func TestPages(t *testing.T) {
 		if page != "edit" && notice >= 0 {
 			t.Fatalf("%s: unexpected edit notice", page)
 		}
-		for _, want := range []string{`src="/logos/default.png"`, `srcset="https://example.org/dark.png"`, `>01-01 00:08</time>`, `href="/Upload"`} {
+		for _, want := range []string{`src="/logos/default.png"`, `srcset="https://example.org/dark.png"`, `href="/assets/motion.css"`, `href="/assets/tools.css"`, `src="/assets/tools.js" defer`, `href="/Upload"`} {
 			if !strings.Contains(html, want) {
 				t.Errorf("%s: missing %s", page, want)
+			}
+		}
+		header, _, _ := strings.Cut(html, `</header>`)
+		for _, target := range []string{"grant", "manage_account", "login_history", "batch_revert", "audit_log", "config", "developer"} {
+			if strings.Contains(header, `href="/admin/`+target+`"`) != developer {
+				t.Errorf("%s: wrong navigation for %s", page, target)
+			}
+		}
+		for _, kind := range []string{"document", "discuss", "edit_request"} {
+			if !strings.Contains(header, `href="/contribution/admin/`+kind+`"`) {
+				t.Errorf("%s: missing %s contribution", page, kind)
+			}
+		}
+		if page == "changeTitle" && !strings.Contains(html, `name="confirm" value="1" required`) {
+			t.Fatal("missing delete confirmation")
+		}
+		if strings.Contains(header, `href="/developer"`) || strings.Count(header, `href="/admin/developer"`) > 1 {
+			t.Errorf("%s: wrong developer navigation", page)
+		}
+		if strings.Contains(html, `<aside `) != (page == "read") || strings.Count(header, `href="/admin"`) != 1 {
+			t.Errorf("%s: unexpected sidebar or admin navigation", page)
+		}
+		if page == "read" && (!strings.Contains(html, `>01-01 00:08</time>`) || !strings.Contains(html, `href="/raw/`+url.PathEscape(doc["Title"].(string))+`?rev=8"`)) {
+			t.Error("missing recent time or revision link")
+		}
+		for _, asset := range []string{`href="/assets/footnotes.css"`, `src="/assets/footnotes.js" defer`} {
+			if strings.Contains(html, asset) != (page == "read" || page == "edit" || page == "newRequest" || page == "editRequest" || page == "developer") {
+				t.Errorf("%s: unexpected inclusion of %s", page, asset)
 			}
 		}
 		if page == "recent" && !strings.Contains(html, `>2027-01-01 00:08:06</time>`) {
@@ -80,7 +118,7 @@ func TestPages(t *testing.T) {
 			t.Fatal(err)
 		}
 		html := out.String()
-		if strings.Contains(html, `href="/admin`) || strings.Contains(html, `> 저장</button>`) || strings.Contains(html, "<script>") {
+		if strings.Contains(html, `href="/admin`) || strings.Contains(html, `href="/developer"`) || strings.Contains(html, `> 저장</button>`) || strings.Contains(html, "<script>") {
 			t.Fatal("unexpected guest controls or unsafe text")
 		}
 		if page == "read" && !strings.Contains(html, `href="/edit/`) ||

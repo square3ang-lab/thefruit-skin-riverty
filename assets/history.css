@@ -1,0 +1,45 @@
+.rev-list { padding: 0; list-style: none }
+.rev-list li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: .25rem 1rem;
+  padding-block: .8rem;
+  align-items: baseline;
+  border-block-start: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.rev-info, .rev-choice, .rev-links, .rev-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem .85rem;
+  align-items: center;
+  font-size: var(--small);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.rev-tools, .rev-scroll { margin-block: 1rem }
+.rev-tools label, .rev-choice label { margin: 0; font-weight: 400 }
+.rev-tools input[type=number] { inline-size: 7rem }
+.rev-choice label { display: flex; gap: .3rem; align-items: center; min-block-size: 2rem; cursor: pointer }
+.rev-choice input { margin: 0; inline-size: 1rem; block-size: 1rem }
+.rev-info time, .rev-info span, .rev-tools span, .rev-choice { color: var(--muted) }
+.rev-links a { color: inherit; min-block-size: 1.6rem }
+.rev-links a:hover, .rev-choice label:has(:checked) { color: var(--link); text-decoration: underline }
+.rev-list li:has(:checked) { background: color-mix(in srgb,var(--accent) 6%,transparent) }
+.rev-mod { grid-column: 2 / -1; font-size: var(--small) }
+.rev-summary { white-space: pre-wrap }
+.rev-scroll { overflow: auto; max-block-size: 70vh }
+.rev-scroll table { border-spacing: 0; inline-size: 100%; font-size: var(--small) }
+.rev-scroll caption { text-align: start; padding-block-end: .45rem; font-weight: bold }
+.rev-scroll thead { position: sticky; inset-block-start: 0; background: var(--canvas) }
+.rev-scroll :is(td,th) { padding: .15rem .4rem; text-align: right; vertical-align: top; font-variant-numeric: tabular-nums }
+.rev-scroll th { white-space: nowrap }
+.rev-scroll :is(td,th):last-child { inline-size: 100%; text-align: left }
+.rev-scroll td:last-child { white-space: pre-wrap; overflow-wrap: anywhere; font-family: monospace; tab-size: 4 }
+.rev-scroll .remove { background: color-mix(in srgb,#eb425b 16%,transparent) }
+.rev-scroll .add { background: color-mix(in srgb,#1bb573 18%,transparent) }
+@media (max-width: 54rem) {
+  .rev-list li { grid-template-columns: 1fr }
+  .rev-mod { grid-column: 1 }
+  .rev-info { gap: .15rem .55rem }
+}

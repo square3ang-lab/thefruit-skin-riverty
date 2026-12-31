@@ -1,0 +1,88 @@
+{{define "newRequest"}}{{template "header" .}}
+<h1>{{.Title}} 편집 요청</h1>
+<p><a href="/w/{{path .Title}}">문서</a> · <a href="/edit_requests?title={{.Title}}">이 문서의 편집 요청</a></p>
+{{if .CanRequest}}
+<p>기준 판: {{if .Base}}r{{.Base}}{{else}}새 문서{{end}} · 요청 내용은 공개되며, 다른 편집자가 승인하면 문서에 반영됩니다.</p>
+{{with .Error}}<p role="alert" class="notice">{{.}}</p>{{end}}
+<form method="post" action="{{if .Editing}}/edit_request/{{.Editing}}/edit{{else}}/new_edit_request/{{path .Title}}{{end}}" aria-label="편집 요청 작성">
+  {{if .Editing}}<input type="hidden" name="version" value="{{.Version}}">{{end}}
+  {{template "csrf" .}}<input type="hidden" name="base" value="{{.Base}}">
+  <label for="proposal">수정 후 본문 (최대 2 MiB)</label>
+  <textarea id="proposal" name="text" rows="16" spellcheck="false">
+{{.Text}}</textarea>
+  {{template "summary" .}}
+  <p><a href="/License">라이선스 안내</a></p>
+  <input type="checkbox" id="request-agree" name="agree" required{{if .Agreed}} checked{{end}}>
+  <label for="request-agree">기여한 내용을 이 위키의 문서 이용 조건에 따라 공개하는 데 동의합니다. (필수)</label>
+  <div class="actions">
+    <button type="submit" name="action" value="preview" formnovalidate>미리보기</button>
+    <button type="submit" name="action" value="create">편집 요청 {{if .Editing}}수정{{else}}등록{{end}}</button>
+  </div>
+</form>
+{{if .Diff}}{{template "requestPreview" .}}{{end}}
+{{else if .ReadOnly}}<p>읽기 전용입니다.</p>
+{{else if .User.ID}}<p>이 문서에 편집을 요청할 권한이 없습니다.</p>
+{{else}}<a href="/member/login?redirect={{.Path}}">로그인 후 편집 요청</a>{{end}}
+{{template "footer" .}}{{end}}
+
+{{define "requestPreview"}}
+<h2>변경 내용</h2>{{template "lineDiff" .Diff}}
+<h2>미리보기</h2><article class="wiki-article">{{.Preview}}</article>
+{{end}}
+
+{{define "editRequest"}}{{template "header" .}}
+<h1><a href="/w/{{path .Title}}">{{.Title}}</a> 편집 요청</h1>
+<a href="/edit_requests?title={{.Title}}">이 문서의 편집 요청</a>
+{{$q := .Request}}
+<p><strong>{{$q.State}}</strong> · <a href="/contribution/author/{{path $q.Author}}/edit_request">{{$q.Author}}</a> · {{date $q.Created}} · {{if $q.Base}}기준 판 r{{$q.Base}}{{else}}새 문서{{end}}</p>
+<p>변경량: {{printf "%+d" $q.Delta}}바이트{{if $q.Version}} · 마지막 수정: {{date $q.Modified}}{{end}}</p>
+{{with $q.Summary}}<p>편집 요약: {{.}}</p>{{end}}
+{{if eq $q.Status "open"}}
+  {{if .Stale}}<p class="notice">기준 판이 바뀌어 승인할 수 없습니다. <a href="/new_edit_request/{{path .Title}}">최신 판에서 새로 요청</a></p>{{end}}
+  {{if .CanWithdraw}}
+  {{if not .Stale}}<a href="/edit_request/{{$q.ID}}/edit">편집 요청 수정</a>{{end}}
+  <form action="/edit_request/{{$q.ID}}" method="post" aria-label="편집 요청 철회">
+    {{template "csrf" .}}<button type="submit" name="action" value="withdraw">요청 철회</button>
+  </form>
+  {{end}}
+{{else}}
+  <p>처리: {{$q.Reviewer}} · {{date $q.Decided}} {{if eq $q.Status "accepted"}}· <a href="/w/{{path .Title}}?rev={{.Result}}">반영된 판 r{{.Result}}</a>{{end}}</p>
+  {{with $q.Reason}}<p>사유: {{.}}</p>{{end}}
+  {{if .Unread}}<form action="/edit_request/{{$q.ID}}" method="post" aria-label="알림 확인">
+    {{template "csrf" .}}<button type="submit" name="action" value="read">처리 결과 확인</button>
+  </form>{{end}}
+{{end}}
+{{template "requestPreview" .}}
+{{if and .CanReview (eq $q.Status "open")}}
+<h2>요청 처리</h2>
+{{if not .Stale}}<form method="post" action="/edit_request/{{$q.ID}}" aria-label="편집 요청 승인">
+  <input type="hidden" name="version" value="{{$q.Version}}">
+  {{template "csrf" .}}<button type="submit" name="action" value="accept">승인하고 문서에 반영</button>
+</form>{{end}}
+<form method="post" action="/edit_request/{{$q.ID}}" aria-label="편집 요청 거절">
+  <input type="hidden" name="version" value="{{$q.Version}}">
+  {{template "csrf" .}}<label for="reason">거절 사유 (필수)</label>
+  <input id="reason" name="reason" maxlength="500" required>
+  <button type="submit" name="action" value="reject">요청 거절</button>
+</form>
+{{end}}
+{{template "footer" .}}{{end}}
+
+{{define "editRequests"}}{{template "header" .}}
+<h1>{{if .Mine}}내 {{end}}{{with .Author}}{{.}}의 {{end}}{{with .Document}}{{.}} {{end}}편집 요청</h1>
+<p><a href="/edit_requests">전체 요청</a> · <a href="/RecentDiscuss">최근 토론</a>
+{{if .User.ID}} · <a href="/edit_requests?mine=1">내 요청</a>{{end}}
+{{with .Document}} · <a href="/new_edit_request/{{path .}}">새 편집 요청</a>{{end}}</p>
+<search><form action="{{.Path}}" method="get" aria-label="편집 요청 필터">
+  {{if .Mine}}<input type="hidden" name="mine" value="1">{{end}}
+  {{with .Document}}<input type="hidden" name="title" value="{{.}}">{{end}}
+  <label for="request-status">처리 상태</label>
+  <select name="status" id="request-status">{{range .Filters}}<option value="{{.Key}}"{{if eq $.Status .Key}} selected{{end}}>{{.Label}}</option>{{end}}</select>
+  <button type="submit">조회</button>
+</form></search>
+<ul>{{range .Requests}}
+  <li><strong>{{.State}}</strong> {{if and $.Mine .Unread}}(새 처리 결과){{end}}
+    <a href="/edit_request/{{.ID}}">{{.Title}}</a> ({{printf "%+d" .Delta}}바이트) · <a href="/contribution/author/{{path .Author}}/edit_request">{{.Author}}</a> · {{date .Created}}</li>
+{{else}}<li>표시할 편집 요청이 없습니다.</li>{{end}}</ul>
+{{with .Next}}<a href="{{.}}" rel="next">다음</a>{{end}}
+{{template "footer" .}}{{end}}

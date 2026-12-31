@@ -1,0 +1,121 @@
+{{define "preferences"}}
+<details id="preferences" hidden>
+  <summary>읽기 설정과 단축키</summary>
+  <label for="hide-sidebar"><input type="checkbox" id="hide-sidebar"> 최근 변경 숨기기</label>
+  <label for="pin-sidebar"><input type="checkbox" id="pin-sidebar"> 최근 변경 고정 (넓은 화면)</label>
+  <label for="fixed-navbar"><input type="checkbox" id="fixed-navbar"> 상단 메뉴 고정</label>
+  <label for="reset-search"><input type="checkbox" id="reset-search" checked> 이동 시 검색창 초기화</label>
+  <label for="large-text"><input type="checkbox" id="large-text"> 본문 크게</label>
+  <label for="quick-scroll"><input type="checkbox" id="quick-scroll" checked> 빠른 이동</label>
+  <label for="suggest"><input type="checkbox" id="suggest" checked> 제목 자동완성</label>
+  <label for="shortcuts"><input type="checkbox" id="shortcuts" checked> 단축키</label>
+  <small>/ 검색 · 편집 중 Ctrl 또는 ⌘ + B 굵게, I 기울임, K 링크</small>
+  <details><summary>본문 표시</summary>
+    <label for="unfold"><input type="checkbox" id="unfold"> 접기 문법 펼치기</label>
+    <label for="no-fold-motion"><input type="checkbox" id="no-fold-motion"> 접기 효과 끄기</label>
+    <label for="table-nowrap"><input type="checkbox" id="table-nowrap"> 표 자동 줄바꿈 끄기</label>
+    <label for="hide-images"><input type="checkbox" id="hide-images"> 그림 숨기기</label>
+    <label for="strike">취소선</label>
+    <select id="strike"><option value="show">표시</option><option value="plain">선만 제거</option><option value="hide">내용 숨기기</option></select>
+    <label for="category-position">분류 위치</label>
+    <select id="category-position"><option value="bottom">아래</option><option value="top">위</option><option value="both">위와 아래</option></select>
+  </details>
+</details>
+{{end}}
+
+{{define "categoryMembers"}}
+{{if .Category}}
+{{with .Children}}<h2>하위 분류 ({{len .}})</h2>
+<ul class="members">{{range .}}<li><a href="/w/{{path .}}">{{.}}</a></li>{{end}}</ul>{{end}}
+<h2>분류에 속한 문서 ({{len .Members}})</h2>
+<ul class="members">{{range .Members}}<li><a href="/w/{{path .}}">{{.}}</a></li>{{else}}<li>문서가 없습니다.</li>{{end}}</ul>
+{{end}}
+<nav class="quick-scroll" aria-label="문서 내 이동" hidden>
+  <a href="#wiki-toc" aria-label="목차">{{template "icon" "list"}}</a>
+  <a href="#top" aria-label="맨 위로">{{template "icon" "arrow-up"}}</a>
+  <a href="#bottom" aria-label="맨 아래로">{{template "icon" "arrow-up"}}</a>
+</nav>
+{{end}}
+
+{{define "toolsPager"}}
+{{if or .PrevURL .NextURL .RandomList}}
+<nav class="actions" aria-label="목록 이동">
+  {{with .PrevURL}}<a rel="prev" href="{{.}}">이전 목록</a>{{end}}
+  {{with .NextURL}}<a rel="next" href="{{.}}">다음 목록</a>{{end}}
+  {{if .RandomList}}<a href="/RandomPage?namespace={{.Namespace}}">다시 뽑기</a>{{end}}
+</nav>
+{{end}}
+{{end}}
+
+{{define "specialFilters"}}{{if .Namespaces}}
+<search aria-label="목록 조건">
+  <form class="tools-filters" action="{{if .Target}}/backlink/{{path .Target}}{{else}}{{.Path}}{{end}}" method="get" aria-label="목록 조건">
+    {{template "namespaceFilter" .}}
+    {{if .Target}}<div><label for="flag">연결 유형</label>
+      <select name="flag" id="flag"><option value="0">전체</option>
+        <option value="1" {{if eq .Flag "1"}}selected{{end}}>링크</option>
+        <option value="2" {{if eq .Flag "2"}}selected{{end}}>파일</option>
+        <option value="4" {{if eq .Flag "4"}}selected{{end}}>포함</option>
+        <option value="8" {{if eq .Flag "8"}}selected{{end}}>넘겨주기</option>
+      </select></div>{{end}}
+    <button type="submit">적용</button>
+  </form>
+</search>
+{{end}}{{end}}
+{{define "toolsFilters"}}
+{{$recent := eq .Page "recent"}}
+<search aria-label="{{.Title}} 조건">
+  <form class="tools-filters" action="{{if $recent}}/RecentChanges{{else}}/search{{end}}" method="get" aria-labelledby="list-title">
+    <div><label for="term">{{if $recent}}제목{{else}}검색어{{end}}</label>
+      <input type="search" id="term" name="q" value="{{.Query}}" autocapitalize="none" autocorrect="off" spellcheck="false" {{if not $recent}}required{{end}}>
+    </div>
+    {{block "namespaceFilter" .}}
+    <div><label for="ns">이름공간</label>
+      <select id="ns" name="namespace"><option value="">전체</option>
+      {{range .Namespaces}}<option {{if eq $.Namespace .}}selected{{end}}>{{.}}</option>{{end}}</select>
+    </div>
+    {{end}}
+    {{if $recent}}
+    <div><label for="kind">변경 유형</label>
+      <select id="kind" name="logtype"><option value="all">전체</option>
+        <option value="create" {{if eq .Kind "create"}}selected{{end}}>새 문서</option><option value="edit" {{if eq .Kind "edit"}}selected{{end}}>수정</option>
+        <option value="delete" {{if eq .Kind "delete"}}selected{{end}}>삭제</option><option value="move" {{if eq .Kind "move"}}selected{{end}}>이동</option>
+        <option value="revert" {{if eq .Kind "revert"}}selected{{end}}>되돌림</option>
+      </select>
+    </div>
+    {{else}}
+    <div><label for="scope">검색 범위</label>
+      <select id="scope" name="target"><option value="title_content">제목과 본문</option><option value="title" {{if eq .Scope "title"}}selected{{end}}>제목</option><option value="content" {{if eq .Scope "text" "raw"}}selected{{end}}>본문 원문</option></select>
+    </div>
+    {{end}}
+    <button type="submit">{{if $recent}}적용{{else}}검색{{end}}</button>
+  </form>
+</search>
+{{end}}
+
+{{define "recent"}}{{template "header" .}}
+<h1 id="list-title">{{template "icon" "refresh"}} 최근 변경</h1>
+{{template "toolsFilters" .}}
+<p class="meta">최근 변경 1,000건 중 읽을 수 있는 판을 표시합니다.</p>
+<ol class="feed" role="list">
+  {{range .Rows}}
+    <li><div class="row"><a href="{{if .Deleted}}/history/{{else}}/w/{{end}}{{path .Title}}">{{.Title}}</a>
+      <span>{{if gt .Rev 1}}<a href="/diff/{{path .Title}}?rev={{.Rev}}" aria-label="{{.Title}} r{{.Rev}} 비교">비교</a> · {{end}}<a href="/history/{{path .Title}}" aria-label="{{.Title}} 역사">역사</a></span></div>
+    <div class="meta">{{template "time" .Time}} · {{if .Deleted}}r{{.Rev}} (삭제){{else}}<a href="/w/{{path .Title}}?rev={{.Rev}}">r{{.Rev}}</a>{{if eq .Action "create"}} (새 문서){{else if eq .Action "move"}} (이동){{else if eq .Action "revert"}} (되돌림){{end}}{{end}} · {{template "author" .Author}}</div>{{.Summary}}</li>
+  {{else}}<li>최근 변경이 없습니다.</li>{{end}}
+</ol>
+{{template "toolsPager" .}}
+{{template "footer" .}}{{end}}
+
+{{define "search"}}{{template "header" .}}
+<h1 id="list-title">{{template "icon" "search"}} 검색{{with .Query}} 결과: {{.}}{{end}}</h1>
+{{template "toolsFilters" .}}
+{{if .CanGo}}<p><a href="/w/{{path .Query}}">‘{{.Query}}’ 문서로 이동</a></p>{{end}}
+{{if .Query}}
+<ul class="feed" role="list">
+  {{range .Rows}}<li class="row"><a href="/w/{{path .Title}}">{{.Title}}</a><span class="meta">{{template "time" .Time}}</span></li>
+  {{else}}<li>검색 결과가 없습니다.</li>{{end}}
+</ul>
+{{template "toolsPager" .}}
+{{end}}
+{{template "footer" .}}{{end}}

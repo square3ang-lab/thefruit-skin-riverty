@@ -1,0 +1,58 @@
+#preferences { padding: .5rem .8rem; border-block-end: 1px solid var(--line) }
+#preferences :is(summary, label) { cursor: pointer; margin: 0; padding-block: .4rem; font-weight: inherit }
+#preferences small { display: block; margin-block: .35rem }
+#preferences select { background: var(--paper); color: inherit; border: 1px solid var(--field) }
+.no-fold-motion .wiki-article details::details-content { transition: none }
+.table-nowrap .wiki-table :is(td, th) { white-space: nowrap }
+.hide-images .wiki-article img { display: none !important }
+body[data-strike="plain"] .wiki-article del { text-decoration: none }
+body[data-strike="hide"] .wiki-article del { display: none }
+.large-text .wiki-article { font-size: 1.2rem }
+.hide-sidebar .layout:has(aside) { grid-template-columns: minmax(0, 1fr) }
+.hide-sidebar .layout > aside { display: none }
+header.fixed-navbar { position: sticky; inset-block-start: 0; z-index: 3 }
+@media (min-width: 64.01rem) {
+  .pin-sidebar .layout > aside {
+    position: sticky;
+    inset-block-start: calc(1rem + var(--navbar-height));
+    max-block-size: calc(100dvh - 2rem - var(--navbar-height));
+    overflow: auto;
+  }
+}
+.members { columns: 15rem; padding-inline-start: 1.25rem }
+.members li { break-inside: avoid; padding-block: .15rem }
+.tools-filters, .edit-formats { display: flex; flex-wrap: wrap; align-items: end; gap: .5rem; margin-block-end: .75rem }
+.tools-filters div { min-inline-size: 0; max-inline-size: 100% }
+.tools-filters div:first-child { flex: 1 1 14rem }
+.tools-filters label { margin-block: .5rem .25rem; font-size: var(--small) }
+.edit-formats { gap: .25rem; margin-block-end: .35rem }
+main .edit-formats button {
+  padding: .25rem .5rem;
+  font-size: var(--small);
+  min-block-size: 2.25rem;
+  background: var(--canvas);
+  color: var(--ink);
+}
+main .edit-formats button:hover { color: var(--link); background: var(--canvas); text-decoration: underline }
+.quick-scroll:not([hidden]) {
+  position: fixed;
+  inset-inline-end: max(.5rem, (100vw - 83rem) / 2);
+  inset-block-end: max(.75rem, env(safe-area-inset-bottom));
+  display: grid;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+}
+.quick-scroll a { display: grid; place-items: center; min-inline-size: 2.5rem; min-block-size: 2.5rem; color: var(--muted) }
+.quick-scroll a:hover { color: var(--link); background: var(--canvas) }
+.quick-scroll a:last-child .icon { transform: rotate(180deg) }
+@media (max-width: 64rem) {
+  .quick-scroll:not([hidden]) { position: static; float: inline-end; display: flex; border: none; margin-block: .15rem; margin-inline-start: .25rem }
+  .quick-scroll:not([hidden]) a { min-block-size: 2rem; min-inline-size: 2rem }
+  .quick-scroll + .doc-meta { min-block-size: 2rem; line-height: 2rem }
+  .quick-scroll ~ .wiki-article { clear: both }
+  .quick-scroll a[href="#top"] { display: none }
+}
+@media (pointer: coarse) {
+  .quick-scroll a, main .edit-formats button { min-block-size: 3rem; min-inline-size: 3rem }
+}

@@ -6,10 +6,11 @@
   <nav aria-label="문서">
     <a class="primary" href="/edit/{{path .Title}}">{{template "icon" "edit"}} 편집</a>
     <a href="/discuss/{{path .Title}}">{{template "icon" "chat"}} 토론</a>
-    <a href="/history/{{path .Title}}">{{template "icon" "history"}} 역사</a>
+    <a href="/history/{{path .Title}}{{if .Historical}}?from={{.Doc.Rev}}{{end}}">{{template "icon" "history"}} 역사</a>
     <div class="dropdown">
-      <button type="button" popovertarget="doc-tools" aria-controls="doc-tools" aria-label="문서 도구">{{template "icon" "chevron-down"}}</button>
+      <button type="button" popovertarget="doc-tools" aria-controls="doc-tools" aria-label="문서 도구" title="문서 도구">{{template "icon" "chevron-down"}}</button>
       <div class="dropdown-panel" id="doc-tools" popover>
+        {{if and .Doc.Rev (not .Missing)}}<a href="/raw/{{path .Title}}?rev={{.Doc.Rev}}">{{template "icon" "code"}} 원문 보기</a>{{end}}
         {{if and .User.Name (not .ReadOnly)}}
         <form action="/member/starred_documents" method="post">
           {{template "csrf" .}}
@@ -17,11 +18,14 @@
           {{if .Starred}}<button type="submit" name="action" value="unstar">{{template "icon" "star"}} 문서함에서 빼기</button>
           {{else}}<button type="submit" name="action" value="star">{{template "icon" "star"}} 문서함에 넣기</button>{{end}}
         </form>
+        {{else if and .Doc.Rev (not .Missing) (not .ReadOnly)}}
+        <a href="/member/login?redirect={{.Path}}">{{template "icon" "star"}} 로그인 후 문서함에 넣기</a>
         {{end}}
         <a href="/backlink/{{path .Title}}">{{template "icon" "link"}} 역링크</a>
-        {{if and .Doc.Rev (not .Missing)}}<a href="/blame/{{path .Title}}">{{template "icon" "users"}} 줄별 기여자</a>{{end}}
+        {{if and .Doc.Rev (not .Missing)}}<a href="/blame/{{path .Title}}{{if .Historical}}?rev={{.Doc.Rev}}{{end}}">{{template "icon" "users"}} 줄별 기여자</a>{{end}}
         <a href="/acl/{{path .Title}}">{{template "icon" "lock"}} 접근 권한</a>
         {{if not .ReadOnly}}<a href="/new_edit_request/{{path .Title}}">{{template "icon" "edit"}} 편집 요청</a>{{end}}
+        <a href="/edit_requests?title={{.Title}}">{{template "icon" "list"}} 편집 요청 목록</a>
         {{if and .FileURL .CanEdit .User.ID}}<a href="/Upload?title={{.Title}}">{{template "icon" "upload"}} 파일 교체</a>{{end}}
         {{if .CanMove}}<a href="/move/{{path .Title}}">{{template "icon" "move"}} 이동</a>{{end}}
         {{if .CanDelete}}<a href="/delete/{{path .Title}}">{{template "icon" "trash"}} 삭제</a>{{end}}
@@ -30,14 +34,15 @@
     </div>
   </nav>
 </div>
-{{if .Historical}}<p class="notice">이전 판입니다. <a href="/w/{{path .Title}}">최신 판 보기</a></p>{{end}}
+{{if .Historical}}<p class="notice">이전 판입니다. <a href="/w/{{path .Title}}">최신 판 보기</a>{{if .CanRevert}} · <a href="/revert/{{path .Title}}?rev={{.Doc.Rev}}">이 판으로 되돌리기</a>{{end}}</p>{{end}}
 {{if and .Doc.Rev (not .Missing)}}
-<div class="meta doc-meta">{{template "icon" "clock"}} {{if not .Historical}}최근 수정: {{end}}{{template "time" .Doc.Time}} · r{{.Doc.Rev}} · {{template "author" .Doc.Author}} · <a href="/raw/{{path .Title}}?rev={{.Doc.Rev}}">{{template "icon" "code"}} 원문</a></div>
+<div class="meta doc-meta">{{if not .Historical}}최근 수정: {{end}}{{template "time" .Doc.Time}} · r{{.Doc.Rev}} · {{template "author" .Doc.Author}}</div>
 <article class="wiki-article">
   {{with .FileURL}}<img class="wiki-file" src="{{.}}" alt="{{$.Title}}">{{end}}
   {{.HTML}}
 </article>
-{{else}}<p>아직 문서가 없습니다.{{if .CanEdit}} <a href="/edit/{{path .Title}}">첫 문단 작성하기</a>{{end}}</p>{{end}}
+{{else}}<p>아직 문서가 없습니다.{{if .CanEdit}} 편집을 눌러 첫 문단을 작성하세요.{{end}} <a href="/search?q={{.Title}}">관련 문서 검색</a></p>{{end}}
+{{template "categoryMembers" .}}
 {{template "footer" .}}{{end}}
 
 {{define "edit"}}{{template "header" .}}
@@ -96,55 +101,6 @@
 <label for="summary">편집 요약</label>
 <input id="summary" name="summary" value="{{.Summary}}" maxlength="500" placeholder="무엇을 바꿨나요?">
 {{end}}
-
-{{define "revert"}}{{template "header" .}}
-<h1>{{.Title}} 되돌리기</h1>
-<p>현재 판(r{{.Base}})을 아래 내용(r{{.Doc.Rev}})으로 되돌려 새 판을 저장합니다.</p>
-<pre tabindex="0" role="region" aria-label="되돌릴 원문">{{.Doc.Text}}</pre>
-<form action="/revert/{{path .Title}}" method="post" aria-label="되돌리기">
-  {{template "csrf" .}}
-  <input type="hidden" name="base" value="{{.Base}}">
-  <input type="hidden" name="rev" value="{{.Doc.Rev}}">
-  {{template "summary" .}}
-  <div class="actions"><button type="submit">{{template "icon" "history"}} r{{.Doc.Rev}}로 되돌리기</button><a href="/history/{{path .Title}}">취소</a></div>
-</form>
-{{template "footer" .}}{{end}}
-
-{{define "history"}}{{template "header" .}}
-<div class="row"><h1>{{.Title}} 역사</h1><a href="/w/{{path .Title}}">최신 판 보기</a></div>
-<ol class="feed" role="list">
-  {{range .Rows}}
-    <li><div class="row">
-      {{if .Deleted}}<span>r{{.Rev}} (삭제) · {{template "time" .Time}}</span>
-      {{else}}
-      <a href="/w/{{path $.Title}}?rev={{.Rev}}">r{{.Rev}} · {{template "time" .Time}}</a>
-      {{if gt .Rev 1}}<a href="/diff/{{path $.Title}}?rev={{.Rev}}">{{template "icon" "diff"}} 이전 판과 비교</a>{{end}}
-      {{if $.CanEdit}}<a href="/revert/{{path $.Title}}?rev={{.Rev}}" aria-label="r{{.Rev}}로 되돌리기">{{template "icon" "history"}} 되돌리기</a>{{end}}
-      {{end}}
-    </div>{{template "author" .Author}}{{with .Summary}} · {{.}}{{end}}</li>
-  {{else}}<li>편집 기록이 없습니다.</li>{{end}}
-</ol>
-{{if .Older}}<a href="/history/{{path .Title}}?from={{.Older}}">{{template "icon" "chevron-right"}} 이전 기록</a>{{end}}
-{{template "footer" .}}{{end}}
-
-{{define "recent"}}{{template "header" .}}
-<h1>{{template "icon" "refresh"}} 최근 변경</h1>
-<ol class="feed" role="list">
-  {{range .Rows}}
-    <li><div class="row"><a href="/w/{{path .Title}}">{{.Title}}</a><a href="/history/{{path .Title}}" aria-label="{{.Title}} 역사">{{template "icon" "history"}} 역사</a></div>
-    <div class="meta">{{template "icon" "clock"}} {{template "time" .Time}} · r{{.Rev}} · {{template "author" .Author}}</div>{{.Summary}}</li>
-  {{else}}<li>최근 변경이 없습니다.</li>{{end}}
-</ol>
-{{template "footer" .}}{{end}}
-
-{{define "search"}}{{template "header" .}}
-<h1>{{template "icon" "search"}} 검색 결과{{with .Query}}: {{.}}{{end}}</h1>
-{{with .Query}}<p><a href="/w/{{path .}}">‘{{.}}’ 문서로 이동</a></p>{{end}}
-<ul class="feed" role="list">
-  {{range .Rows}}<li class="row"><a href="/w/{{path .Title}}">{{.Title}}</a><span class="meta">{{date .Time}}</span></li>
-  {{else}}<li>검색 결과가 없습니다.</li>{{end}}
-</ul>
-{{template "footer" .}}{{end}}
 
 {{define "error"}}{{template "header" .}}
 <h1>{{.Title}}</h1><p><a href="/">{{template "icon" "home"}} 대문으로 돌아가기</a></p>

@@ -1,0 +1,27 @@
+.manage-nav, .manage-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem 1rem;
+  margin-block: .65rem;
+}
+.manage-nav a, .manage-filter a {
+  color: inherit;
+  text-decoration: none;
+  padding-block: .35rem;
+}
+.manage-nav a:is(:hover,:focus-visible), .manage-filter a:is(:hover,:focus-visible) { text-decoration: underline }
+.manage-filter { align-items: flex-end }
+.manage-filter > div { flex: 1 1 11rem; min-inline-size: 0 }
+.manage-filter :is(input, select, button) { font-size: max(1rem, 1em); min-block-size: 3rem }
+.manage-filter a { padding-block: .75rem }
+.manage-filter label { margin-block-start: 0 }
+.manage-stats { display: grid; grid-template-columns: auto 1fr; gap: .35rem 1.25rem }
+.manage-stats dd { margin: 0; min-inline-size: 0; overflow-wrap: anywhere }
+.manage-source { white-space: pre-wrap; overflow-wrap: anywhere; max-block-size: 30rem; overflow: auto }
+.feed .manage-nav { margin: 0 }
+@media (max-width: 40rem) {
+  .manage-filter > div:first-child { flex-basis: 100% }
+  .manage-nav { gap: .12rem .85rem; font-size: .93rem }
+}
+.feed li:target { border-inline-start: .2rem solid var(--blue); padding-inline-start: .7rem }

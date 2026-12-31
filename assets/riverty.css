@@ -51,15 +51,21 @@
 }
 body {
   margin: 0;
-  background: var(--canvas);
+  background: var(--paper);
   color: var(--ink);
   font: 1rem/1.65 "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   font-variant-numeric: tabular-nums;
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
-a { color: var(--link); text-underline-offset: .18em; text-decoration-thickness: 1px }
-a:hover { text-decoration-thickness: 2px }
+a { color: var(--link); text-decoration: none; text-underline-offset: .18em }
+:where(aside, footer, .meta, .wiki-toc, .wiki-categories, .actions, main > .row) a:not(.primary),
+.feed .row > a:not(:first-child), .feed a[href^="/contribution/"] { color: inherit }
+:where(.wiki-article, main p, .notice) a:not(:where(.wiki-toc *, .wiki-categories *)) {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
+a:is(:hover, :focus-visible) { text-decoration: underline; text-decoration-thickness: 2px }
 :focus-visible { outline: 3px solid currentColor; outline-offset: 2px }
 .skip:not(:focus), .sr {
   position: absolute;
@@ -72,14 +78,14 @@ a:hover { text-decoration-thickness: 2px }
 }
 .skip:focus { position: fixed; inset: .5rem auto auto .5rem; background: var(--paper); padding: .75rem; z-index: 5 }
 .icon { inline-size: 1em; block-size: 1em; fill: currentColor; vertical-align: -.12em; flex: none }
-:where(h1, h2) > .icon { color: var(--link); font-size: .87em; margin-inline-end: .3em }
+:where(h1, h2) > .icon { color: var(--muted); font-size: .87em; margin-inline-end: .3em }
 h1, h2 { line-height: 1.35; letter-spacing: -.035em }
 h1 { margin: 0; font-size: clamp(1.625rem, 1.375rem + .8vw, 2rem) }
 h2 { font-size: 1.375rem; margin-block: 1.75rem .75rem }
 h3, h4, h5, h6 { font-size: 1rem }
 small, .meta, footer { color: var(--muted); font-size: var(--small) }
 .meta { margin-block-start: .3rem }
-.wrap { inline-size: min(75rem, 96%); margin-inline: auto }
+.wrap { inline-size: min(75rem, 100% - 2 * var(--space)); margin-inline: auto }
 .bar, .bar nav, .row, .actions, aside li, footer nav {
   display: flex;
   flex-wrap: wrap;
@@ -97,14 +103,14 @@ button, .primary, .bar a, .doc-head nav a, footer a {
 }
 
 /* Navigation */
-header { background: var(--bar); color: white; box-shadow: 0 2px 6px #10264830 }
+header { background: var(--bar); color: white }
 .bar { gap: 0 .6rem; font-weight: 600 }
 .bar nav { gap: 0 }
 .bar > a, .bar nav > a, .bar .dropdown > button {
   color: inherit;
   background: transparent;
   padding-inline: .75rem;
-  min-block-size: 3.5rem;
+  min-block-size: 3.25rem;
   min-inline-size: 2.75rem;
   border: 0;
   border-radius: 0;
@@ -163,7 +169,7 @@ header { background: var(--bar); color: white; box-shadow: 0 2px 6px #10264830 }
   border-radius: .3rem;
 }
 .dropdown-panel :is(a, button):hover { color: var(--link); background: var(--canvas) }
-.dropdown-panel .icon { color: var(--link); font-size: 1rem }
+.dropdown-panel .icon { color: var(--muted); font-size: 1rem }
 .theme-picker:not([hidden]) {
   display: flex;
   align-items: center;
@@ -184,67 +190,59 @@ header { background: var(--bar); color: white; box-shadow: 0 2px 6px #10264830 }
 .bar search form { display: flex; border-radius: .35rem; background: var(--paper); font-weight: 400 }
 .bar search input { border: 0; background: transparent; padding-block: .3rem; min-block-size: 2.5rem }
 .bar search button {
-  color: var(--link);
+  color: var(--muted);
   background: transparent;
   min-inline-size: 2.6rem;
   min-block-size: 2.5rem;
   padding: 0;
 }
 .bar search button + button { border-inline-start: 1px solid var(--line); border-start-start-radius: 0; border-end-start-radius: 0 }
-.bar search button:hover { background: var(--canvas) }
+.bar search button:hover { color: var(--link); background: var(--canvas) }
 
 /* Article and activity rail */
-.layout { display: grid; gap: 1.1rem; align-items: start; margin-block-start: 1.25rem }
-main, aside {
-  min-inline-size: 0;
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 1rem;
-  box-shadow: 0 2px 5px #10264807;
-}
-main { container-type: inline-size; padding: var(--space) }
+.layout { display: grid; gap: 2rem; align-items: start; margin-block: var(--space) 2rem }
+main { container-type: inline-size; min-inline-size: 0 }
+main:only-child:has(> form) { max-inline-size: 58rem }
 .doc-head nav {
   display: flex;
   flex-wrap: wrap;
+  gap: .25rem;
   font-size: var(--small);
   font-weight: 600;
 }
 .doc-head nav > a, .doc-head .dropdown > button {
   min-block-size: 2.375rem;
   padding-inline: .8rem;
-  border: 1px solid var(--line);
-  margin-inline-start: -1px;
+  color: inherit;
+  background: transparent;
   text-decoration: none;
-  border-radius: 0;
+  border-radius: .3rem;
 }
-.doc-head nav > a:first-child { border-start-start-radius: .4rem; border-end-start-radius: .4rem }
-.doc-head nav > a:last-child, .doc-head .dropdown > button { border-start-end-radius: .4rem; border-end-end-radius: .4rem }
-.doc-head .dropdown > button { color: var(--link); background: transparent }
-.doc-head nav > a:not(.primary):hover, .doc-head .dropdown > button:hover { background: var(--canvas); text-decoration: underline }
-.doc-head nav a.primary { border-color: transparent }
-.doc-meta { margin-block-start: .55rem; text-wrap: pretty }
-.doc-meta :is(time, a) { white-space: nowrap }
-.doc-meta .icon { margin-inline-end: .2em }
-aside { font-size: var(--small) }
-aside .row { padding: .8rem 1rem; border-block-end: 2px solid var(--accent) }
-aside h2 { font-size: 1rem; margin: 0 }
+.doc-head nav > a:is(:hover, :focus-visible), .doc-head .dropdown > button:is(:hover, :focus-visible) {
+  color: var(--link);
+  background: var(--canvas);
+}
+.doc-meta { text-wrap: pretty }
+.doc-meta time { white-space: nowrap }
+aside { min-inline-size: 0; font-size: var(--small) }
+aside h2 { font-size: 1rem; margin: 0 0 .35rem; border-block-end: 1px solid var(--line) }
+aside h2 a { display: flex; align-items: center; gap: .5em; min-block-size: 2.75rem }
+aside h2 a .icon:last-child { margin-inline-start: auto; color: var(--muted) }
 aside ol, .feed { list-style: none; padding: 0; margin: 0 }
-aside li { padding-inline: 1rem; flex-wrap: nowrap }
-aside li:not(:last-child) { border-block-end: 1px solid var(--line) }
-aside li a { flex: 1; padding-block: .43rem; text-decoration: none; font-weight: 500 }
-aside li:hover { background: var(--canvas) }
-aside li a:hover { text-decoration: underline }
+aside li { flex-wrap: nowrap; gap: .75rem }
+aside li a { flex: 1; min-inline-size: 0; padding-block: .35rem }
+aside a:is(:hover, :focus-visible), footer a:is(:hover, :focus-visible), .meta a:is(:hover, :focus-visible) { color: var(--link) }
 aside li time { flex: none; color: var(--muted); white-space: nowrap }
 .feed { margin-block-start: 1rem }
-.feed li { border-block-start: 1px solid var(--line); padding-block: .9rem }
+.feed li { border-block-start: 1px solid var(--line); padding-block: .7rem }
 .feed a:first-child { font-weight: 600 }
-footer { padding-block: 1rem 2rem }
+footer { border-block-start: 1px solid var(--line); padding-block: .75rem 1.5rem }
 footer a { min-block-size: 2.25rem }
 footer nav { gap: 0 1.25rem }
 
 /* Wiki markup keeps author-defined colors, widths and table alignment. */
-.wiki-article { display: flow-root; margin-block-start: 1rem; padding-block-start: 1.25rem; border-block-start: 1px solid var(--line); line-height: 1.8 }
-.wiki-article > :first-child { margin-block-start: 0 }
+.wiki-article { display: flow-root; margin-block-start: .8rem; padding-block-start: 1rem; border-block-start: 1px solid var(--line); line-height: 1.8 }
+.wiki-article > :first-child, .wiki-article > br:first-child + .wiki-table-wrap { margin-block-start: 0 }
 .wiki-article > br:first-child, .wiki-article > br:has(+ .wiki-table-wrap) { display: none }
 .wiki-article p, .comment { max-inline-size: 65ch }
 .comment { white-space: pre-wrap }
@@ -267,20 +265,27 @@ footer nav { gap: 0 1.25rem }
 .wiki-table :is(th, td) { border: 1px solid var(--line); padding: .35rem .65rem }
 .wiki-article [style*="background"][style*="color:"] a { color: inherit }
 .wiki-table-wrap .wiki-table-wrap { margin-block: .4rem }
-.wiki-article summary { cursor: pointer; font-weight: 500; color: var(--link) }
+.wiki-article summary { cursor: pointer; font-weight: 500 }
 .wiki-article summary:hover { text-decoration: underline }
 .wiki-section > summary { margin-block: 1em; padding-block-end: .35em; border-block-end: 1px solid var(--line) }
 .wiki-section > summary > .wiki-heading { display: inline; color: var(--ink); border: 0; padding: 0 }
-.wiki-toc, .wiki-categories, .wiki-footnotes, pre, blockquote, .notice, [role=alert], [role=status] {
+pre, blockquote, .notice, [role=alert], [role=status] {
   margin-inline: 0;
   padding: .8rem 1rem;
   border-inline-start: .2rem solid var(--accent);
   background: var(--canvas);
 }
-.wiki-toc { inline-size: fit-content; max-inline-size: 100%; box-sizing: border-box }
+.wiki-toc { padding-inline-start: 1rem; border-inline-start: 2px solid var(--line) }
 .wiki-article :is(ol, ul) { padding-inline-start: 1.5rem }
 .wiki-toc ol { list-style: none; padding-inline-start: 0; margin-block: .5rem 0 }
-.wiki-categories, .wiki-footnotes { clear: both; font-size: var(--small); margin-block-start: 2rem }
+.wiki-categories, .wiki-footnotes {
+  clear: both;
+  font-size: var(--small);
+  margin-block: 1.5rem 0;
+  border-block-start: 1px solid var(--line);
+  padding-block-start: .75rem;
+}
+.wiki-categories { color: var(--muted) }
 .wiki-footnotes li { padding-inline-start: .3rem; margin-inline-start: 1rem }
 .wiki-footnotes li + li { margin-block-start: .35rem }
 .wiki-article :target { scroll-margin-block-start: 1rem }
@@ -314,13 +319,13 @@ textarea { display: block; resize: vertical; line-height: 1.55; word-break: norm
 main :is(input, textarea, select):user-invalid { border-color: var(--error) }
 .actions, textarea + button, textarea + a { margin-block-start: 1rem }
 .actions .primary { min-block-size: 2.75rem; border-radius: .35rem; text-decoration: none }
-.actions button[value="preview"] { background: var(--paper); color: var(--link); border: 1px solid currentColor }
-.actions button[value="preview"]:hover { background: var(--canvas) }
+.actions :is(button[value="preview"], .primary + button) { background: var(--paper); color: var(--ink); border: 1px solid var(--field) }
+.actions :is(button[value="preview"], .primary + button):hover { background: var(--canvas) }
 input::file-selector-button {
   margin-inline-end: .75rem;
   padding: .25rem .65rem;
   font: inherit;
-  color: var(--link);
+  color: var(--ink);
   background: var(--canvas);
   border: 1px solid var(--line);
   border-radius: .25rem;
@@ -343,13 +348,14 @@ main [hidden] { display: none }
   .fields:has(> :nth-child(3)) { grid-template-columns: 1fr 1.6fr 1.15fr }
 }
 @container (max-width: 33rem) {
-  .doc-head nav { inline-size: 100% }
+  .doc-head nav { inline-size: 100%; border-block: 1px solid var(--line) }
   .doc-head nav > a { flex: auto }
-  .doc-head nav > a, .doc-head .dropdown > button { padding-inline: .6rem; min-block-size: 2.75rem; min-inline-size: 2.75rem }
+  .doc-head nav > a, .doc-head .dropdown > button { padding-inline: .4rem; min-block-size: 2.75rem; min-inline-size: 2.75rem }
   .wiki-table :is(th, td) { padding-inline: .4rem }
 }
 @media (min-width: 60rem) {
-  .layout:has(aside) { grid-template-columns: minmax(0, 1fr) 16rem }
+  .layout:has(aside) { grid-template-columns: minmax(0, 1fr) 17rem }
+  aside { border-inline-start: 1px solid var(--line); padding-inline-start: 1.5rem }
 }
 @media (max-width: 64rem) {
   .bar { gap: 0 .25rem }
@@ -359,13 +365,10 @@ main [hidden] { display: none }
   .layout { margin-block-start: .8rem }
 }
 @media (max-width: 40rem) {
-  .bar { padding-block-end: .5rem }
+  .bar { inline-size: 96%; padding-block-end: .5rem }
   .bar nav { margin-inline-start: auto }
   .bar > a, .bar nav > a, .bar .dropdown > button { min-block-size: 3rem }
   .bar search { flex: 1 1 65%; max-inline-size: none; min-inline-size: 0 }
-  .layout { inline-size: 100%; margin-block-start: 0 }
-  main, aside { border: 0; border-radius: 0 }
-  footer.wrap { inline-size: calc(100% - 2rem) }
 }
 @media (max-width: 22rem) {
   .bar .brand { font-size: 1.25rem }
@@ -373,6 +376,7 @@ main [hidden] { display: none }
 }
 @media (pointer: coarse) {
   .bar search button, .doc-head nav a, .doc-head .dropdown > button, footer a { min-block-size: 2.75rem; min-inline-size: 2.75rem }
+  .actions > a, .feed .row > a { display: inline-flex; align-items: center; gap: .35em; min-block-size: 2.75rem; min-inline-size: 2.75rem }
   aside li a { padding-block: .7rem }
 }
 @media (forced-colors: active) {
