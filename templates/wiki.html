@@ -1,0 +1,86 @@
+{{define "read"}}{{template "header" .}}
+<div class="row">
+  <h1>{{.Title}}</h1>
+  <nav aria-label="문서">
+    {{if .User.Admin}}<a href="/admin?action=protect&amp;target={{.Title}}">보호 설정</a>{{end}}
+    <a href="/discuss/{{path .Title}}">토론</a>
+    <a href="/history/{{path .Title}}">역사</a>
+    {{if .CanEdit}}<a class="primary" href="/edit/{{path .Title}}">편집</a>
+    {{else if and (not .ReadOnly) (not .User.Name)}}<a href="/member/login">편집하려면 로그인</a>{{end}}
+  </nav>
+</div>
+{{if .Historical}}<p class="notice">이전 판입니다. <a href="/w/{{path .Title}}">최신 판 보기</a></p>{{end}}
+{{if and .Doc.Rev (not .Missing)}}
+<div class="meta">r{{.Doc.Rev}} · {{date .Doc.Time}} · {{.Doc.Author}} · <a href="/raw/{{path .Title}}?rev={{.Doc.Rev}}">원문</a></div>
+<article class="wiki-article">
+  {{with .FileURL}}<img class="wiki-file" src="{{.}}" alt="{{$.Title}}">{{end}}
+  {{.HTML}}
+</article>
+{{else}}<p>아직 문서가 없습니다.{{if .CanEdit}} <a href="/edit/{{path .Title}}">첫 문단 작성하기</a>{{end}}</p>{{end}}
+{{template "footer" .}}{{end}}
+
+{{define "edit"}}{{template "header" .}}
+<h1>{{.Title}} 편집</h1>
+<form action="/edit/{{path .Title}}" method="post" aria-label="문서 편집">
+  {{template "csrf" .}}
+  <input type="hidden" name="base" value="{{.Base}}">
+  <label for="text">본문</label>
+  <textarea id="text" name="text" rows="16" spellcheck="false">
+{{.Doc.Text}}</textarea>
+  {{template "summary" .}}
+  <div class="actions"><button type="submit">저장</button><a href="/w/{{path .Title}}">취소</a></div>
+</form>
+{{template "footer" .}}{{end}}
+
+{{define "summary"}}
+<label for="summary">편집 요약</label>
+<input id="summary" name="summary" value="{{.Summary}}" placeholder="무엇을 바꿨나요?">
+{{end}}
+
+{{define "revert"}}{{template "header" .}}
+<h1>{{.Title}} 되돌리기</h1>
+<p>현재 판(r{{.Base}})을 아래 내용(r{{.Doc.Rev}})으로 되돌려 새 판을 저장합니다.</p>
+<pre tabindex="0" role="region" aria-label="되돌릴 원문">{{.Doc.Text}}</pre>
+<form action="/revert/{{path .Title}}" method="post" aria-label="되돌리기">
+  {{template "csrf" .}}
+  <input type="hidden" name="base" value="{{.Base}}">
+  <input type="hidden" name="rev" value="{{.Doc.Rev}}">
+  {{template "summary" .}}
+  <div class="actions"><button type="submit">r{{.Doc.Rev}}로 되돌리기</button><a href="/history/{{path .Title}}">취소</a></div>
+</form>
+{{template "footer" .}}{{end}}
+
+{{define "history"}}{{template "header" .}}
+<div class="row"><h1>{{.Title}} 역사</h1><a href="/w/{{path .Title}}">최신 판 보기</a></div>
+<ol class="feed" role="list">
+  {{range .Rows}}
+    <li><div class="row">
+      <a href="/w/{{path $.Title}}?rev={{.Rev}}">r{{.Rev}} · {{date .Time}}</a>
+      {{if $.CanEdit}}<a href="/revert/{{path $.Title}}?rev={{.Rev}}" aria-label="r{{.Rev}}로 되돌리기">되돌리기</a>{{end}}
+    </div>{{.Author}}{{with .Summary}} · {{.}}{{end}}</li>
+  {{else}}<li>편집 기록이 없습니다.</li>{{end}}
+</ol>
+{{template "footer" .}}{{end}}
+
+{{define "recent"}}{{template "header" .}}
+<h1>최근 변경</h1>
+<ol class="feed" role="list">
+  {{range .Rows}}
+    <li><div class="row"><a href="/w/{{path .Title}}">{{.Title}}</a><a href="/history/{{path .Title}}" aria-label="{{.Title}} 역사">역사</a></div>
+    <div class="meta">r{{.Rev}} · {{date .Time}} · {{.Author}}</div>{{.Summary}}</li>
+  {{else}}<li>최근 변경이 없습니다.</li>{{end}}
+</ol>
+{{template "footer" .}}{{end}}
+
+{{define "search"}}{{template "header" .}}
+<h1>검색 결과{{with .Query}}: {{.}}{{end}}</h1>
+{{with .Query}}<p><a href="/w/{{path .}}">‘{{.}}’ 문서로 이동</a></p>{{end}}
+<ul class="feed" role="list">
+  {{range .Rows}}<li class="row"><a href="/w/{{path .Title}}">{{.Title}}</a><span class="meta">{{date .Time}}</span></li>
+  {{else}}<li>검색 결과가 없습니다.</li>{{end}}
+</ul>
+{{template "footer" .}}{{end}}
+
+{{define "error"}}{{template "header" .}}
+<h1>{{.Title}}</h1><p><a href="/">대문으로 돌아가기</a></p>
+{{template "footer" .}}{{end}}

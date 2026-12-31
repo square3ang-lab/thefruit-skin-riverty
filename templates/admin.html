@@ -1,0 +1,118 @@
+{{define "login"}}{{template "header" .}}
+<h1>로그인</h1>
+<form class="login" action="/member/login" method="post" aria-label="로그인">
+  {{template "csrf" .}}
+  <label for="username">사용자 이름 또는 이메일 (필수)</label>
+  <input id="username" name="username" autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false" required>
+  <label for="password">비밀번호 (필수)</label>
+  <input id="password" name="password" type="password" autocomplete="current-password" required>
+  <div class="actions"><button type="submit">로그인</button></div>
+</form>
+{{template "footer" .}}{{end}}
+
+{{define "action"}}
+{{if eq . "block"}}사용자 차단{{else if eq . "unblock"}}차단 해제{{else if eq . "protect"}}문서 보호{{else if eq . "unprotect"}}보호 해제{{else if eq . "close"}}토론 닫기{{else if eq . "reopen"}}토론 다시 열기{{else}}{{.}}{{end}}
+{{end}}
+
+{{define "admin"}}{{template "header" .}}
+<div class="row"><h1>위키 관리</h1><a href="#audit">처리 기록 보기 ↓</a></div>
+{{if not .ReadOnly}}
+<form action="/admin" method="post" aria-label="관리 조치">
+  {{template "csrf" .}}
+  <div class="fields">
+    <div>
+      <label for="action">조치 (필수)</label>
+      <select id="action" name="action" required>
+        <option value="">조치 선택</option>
+        <option value="block" {{if eq .Action "block"}}selected{{end}}>사용자 차단</option>
+        <option value="unblock" {{if eq .Action "unblock"}}selected{{end}}>차단 해제</option>
+        <option value="protect" {{if eq .Action "protect"}}selected{{end}}>문서 보호</option>
+        <option value="unprotect" {{if eq .Action "unprotect"}}selected{{end}}>보호 해제</option>
+        <option value="close" {{if eq .Action "close"}}selected{{end}}>토론 닫기</option>
+        <option value="reopen" {{if eq .Action "reopen"}}selected{{end}}>토론 다시 열기</option>
+      </select>
+    </div>
+    <div>
+      <label for="target">대상 (필수)</label>
+      <input id="target" name="target" value="{{.Target}}" aria-describedby="target-help" required>
+      <small id="target-help">사용자 이름, 문서 제목 또는 토론 ID</small>
+    </div>
+    <div>
+      <label for="duration">기간 (시간, 필수)</label>
+      <input id="duration" name="duration" type="number" min="0" max="87600" value="{{or .Duration "24"}}" aria-describedby="duration-help" required>
+      <small id="duration-help">차단·보호·토론 닫기에 적용합니다. 0은 무기한입니다.</small>
+    </div>
+  </div>
+  <label for="reason">사유 (필수)</label>
+  <input id="reason" name="reason" value="{{.Reason}}" required>
+  <div class="actions"><button type="submit">조치 적용</button><a href="/admin">초기화</a></div>
+</form>
+{{end}}
+<h2 id="audit">처리 기록</h2>
+<ol class="feed" role="list">
+  {{range .Audit}}
+  <li>
+    <div class="row">
+      <strong>{{template "action" .Action}} · {{.Target}}</strong>
+      {{if not $.ReadOnly}}
+        {{if eq .Action "block"}}<a href="/admin?action=unblock&amp;target={{.Target}}">차단 해제 설정</a>
+        {{else if eq .Action "protect"}}<a href="/admin?action=unprotect&amp;target={{.Target}}">보호 해제 설정</a>
+        {{else if eq .Action "close"}}<a href="/admin?action=reopen&amp;target={{.Target}}">다시 열기 설정</a>{{end}}
+      {{end}}
+    </div>
+    <div class="meta">{{date .Time}} · {{.Actor}}{{if not .Until.IsZero}} · {{date .Until}}까지{{else if or (eq .Action "block") (eq .Action "protect") (eq .Action "close")}} · 무기한{{end}}</div>
+    {{.Reason}}
+  </li>
+  {{else}}<li>처리 기록이 없습니다.</li>{{end}}
+</ol>
+{{template "footer" .}}{{end}}
+
+{{define "discuss"}}{{template "header" .}}
+{{if .RecentDiscuss}}<h1>최근 토론</h1>
+{{else}}<div class="row"><h1>{{.Title}} 토론</h1><a href="/w/{{path .Title}}">문서 보기</a></div>{{end}}
+<ul class="feed" role="list">
+  {{range .Threads}}
+    <li><a href="/thread/{{path .ID}}">{{.Topic}}</a>{{if .Closed}} (닫힘){{end}}
+    <div class="meta">{{if $.RecentDiscuss}}<a href="/discuss/{{path .Title}}">{{.Title}}</a> · {{end}}{{.Author}} · {{date .Time}}</div></li>
+  {{else}}<li>아직 토론이 없습니다.</li>{{end}}
+</ul>
+{{if and .CanDiscuss (not .RecentDiscuss) (not .ReadOnly)}}
+<h2>새 토론</h2>
+<form action="/discuss/{{path .Title}}" method="post" aria-label="새 토론">
+  {{template "csrf" .}}
+  <label for="topic">주제 (필수)</label>
+  <input id="topic" name="topic" value="{{.Topic}}" required>
+  {{template "comment" .}}
+  <div class="actions"><button type="submit">토론 시작</button></div>
+</form>
+{{end}}
+{{template "footer" .}}{{end}}
+
+{{define "comment"}}
+<label for="text">의견 (필수)</label>
+<textarea id="text" name="text" rows="4" required>{{.Text}}</textarea>
+{{end}}
+
+{{define "thread"}}{{template "header" .}}
+<h1>{{.Thread.Topic}}</h1>
+<div class="row">
+  <a href="/discuss/{{path .Title}}">{{.Title}} 토론 목록</a>
+  {{if and .User.Admin (not .ReadOnly)}}
+    {{if .Thread.Closed}}<a href="/admin?action=reopen&amp;target={{.Thread.ID}}">토론 다시 열기 설정</a>
+    {{else}}<a href="/admin?action=close&amp;target={{.Thread.ID}}">토론 닫기 설정</a>{{end}}
+  {{end}}
+</div>
+<ol class="feed" role="list">
+  {{range .Comments}}<li>
+    <div class="row"><strong>{{.Author}}</strong><span class="meta">{{date .Time}}</span></div>
+    <div class="comment">{{.Text}}</div>
+  </li>{{end}}
+</ol>
+{{if .Thread.Closed}}<p>종료된 토론입니다.</p>
+{{else if and .CanDiscuss (not .ReadOnly)}}
+<form action="/thread/{{path .Thread.ID}}" method="post" aria-label="의견 등록">
+  {{template "csrf" .}}{{template "comment" .}}
+  <div class="actions"><button type="submit">의견 등록</button></div>
+</form>
+{{end}}
+{{template "footer" .}}{{end}}

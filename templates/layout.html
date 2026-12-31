@@ -1,0 +1,68 @@
+{{define "csrf"}}<input type="hidden" name="csrf" value="{{.CSRF}}">{{end}}
+
+{{define "header"}}<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{if .Thread}}{{.Thread.Topic}} · {{end}}{{if .Title}}{{.Title}} · {{end}}{{if eq .Page "edit"}}편집 · {{else if eq .Page "history"}}역사 · {{else if eq .Page "revert"}}되돌리기 · {{end}}{{.Site}}</title>
+  <link rel="search" type="application/opensearchdescription+xml" title="{{.Site}}" href="/opensearch.xml">
+  <link rel="stylesheet" href="/assets/riverty.css">
+</head>
+<body id="top">
+<a class="skip" href="#content">본문 바로가기</a>
+<header>
+  <div class="bar wrap">
+    <a class="brand" href="/">
+      <svg aria-hidden="true" width="36" height="36" viewBox="0 0 36 36">
+        <circle cx="18" cy="18" r="17" fill="white"/>
+        <path d="M3 16Q17 21 33 16Q33 33 18 33Q3 33 3 16" fill="#e84244"/>
+        <g stroke="#172c47" stroke-width="1.8" fill="white" transform="rotate(-10 18 18)">
+          <ellipse cx="12" cy="17" rx="4" ry="5"/><ellipse cx="24" cy="17" rx="4" ry="5"/>
+        </g>
+      </svg>{{.Site}}
+    </a>
+    <nav aria-label="위키">
+      <a href="/RecentChanges" {{if eq .Path "/RecentChanges"}}aria-current="page"{{end}}>최근 변경</a>
+      <a href="/RecentDiscuss" {{if eq .Path "/RecentDiscuss"}}aria-current="page"{{end}}>최근 토론</a>
+      <a href="/random">임의 문서</a>
+      {{if .User.Admin}}<a href="/admin" {{if eq .Path "/admin"}}aria-current="page"{{end}}>관리</a>{{end}}
+    </nav>
+    <search>
+      <form action="/search" method="get" aria-label="문서 검색">
+        <label class="sr" for="q">문서 검색</label>
+        <input type="search" id="q" name="q" value="{{.Query}}" placeholder="문서 검색" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search" required>
+        <button type="submit" aria-label="검색"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>
+      </form>
+    </search>
+    {{if .User.Name}}
+      <form class="account" action="/member/logout" method="post" aria-label="로그아웃">
+        {{template "csrf" .}}<button type="submit" aria-label="{{.User.Name}} 로그아웃">로그아웃</button>
+      </form>
+    {{else}}<a href="/member/login">로그인</a>{{end}}
+  </div>
+</header>
+<div class="wrap layout">
+<main id="content" tabindex="-1">
+  {{if .ReadOnly}}<p class="notice">읽기 전용입니다. 지금은 변경 사항을 저장할 수 없습니다.</p>{{end}}
+  {{with .Error}}<p role="alert" tabindex="-1" autofocus>{{.}}</p>{{end}}
+  {{with .Message}}<p role="status">{{.}}</p>{{end}}
+{{end}}
+
+{{define "footer"}}
+</main>
+{{with .Recent}}
+<aside aria-labelledby="recent">
+  <div class="row"><h2 id="recent">최근 변경</h2><a href="/RecentChanges">전체 보기</a></div>
+  <ol role="list">
+    {{range .}}<li><a href="/w/{{path .Title}}">{{.Title}}</a><span>r{{.Rev}}</span></li>{{end}}
+  </ol>
+</aside>
+{{end}}
+</div>
+<footer class="wrap row">
+  <span>{{.Site}} · <a href="https://github.com/square3ang-lab/thetree-skin-riverty">Riverty</a> / <a href="https://gitlab.com/librewiki/Liberty-MW-Skin">Liberty by Librewiki</a> · <a href="https://www.gnu.org/licenses/gpl-3.0.html">스킨 GPLv3</a></span>
+  <a href="#top">맨 위로 ↑</a>
+</footer>
+</body>
+</html>{{end}}
