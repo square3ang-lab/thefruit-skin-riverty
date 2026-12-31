@@ -44,6 +44,13 @@ func TestPages(t *testing.T) {
 			t.Fatal(page, err)
 		}
 		html := buf.String()
+		if page == "read" {
+			for _, want := range []string{`>문서 도구 `, `id="doc-tools"`, "문서 이동", "문서 삭제", "원문 보기", "역링크", "줄별 기여자", "접근 권한", "편집 요청 목록", "보호 설정"} {
+				if !strings.Contains(html, want) {
+					t.Errorf("missing document tool: %s", want)
+				}
+			}
+		}
 		for _, text := range []string{"&lt;전역&gt;", "&lt;안내&gt;", "&lt;저작권&gt;"} {
 			if !strings.Contains(html, text) {
 				t.Errorf("%s: missing escaped notice %s", page, text)
@@ -108,6 +115,18 @@ func TestPages(t *testing.T) {
 		}
 		if page == "blockHistory" && strings.Contains(html, "문서 훼손") {
 			t.Fatal("public history exposed a private reason")
+		}
+	}
+	view["Page"], view["User"] = "read", data{"ID": "reader", "Name": "독자"}
+	view["ShowMove"], view["ShowDelete"] = true, true
+	view["CanMove"], view["CanDelete"], view["CanEdit"] = false, false, false
+	var restricted bytes.Buffer
+	if err := tmpl.ExecuteTemplate(&restricted, "read", view); err != nil {
+		t.Fatal(err)
+	}
+	for _, action := range []string{"문서 이동 권한 확인", "문서 삭제 권한 확인"} {
+		if !strings.Contains(restricted.String(), action) || strings.Contains(restricted.String(), `href="/move/`) || strings.Contains(restricted.String(), `href="/delete/`) {
+			t.Fatalf("expected ACL link for %s", action)
 		}
 	}
 	guest := data{"Site": "예시위키", "Doc": doc, "Title": doc["Title"], "EditPath": "/edit/도움말:편집/연습"}

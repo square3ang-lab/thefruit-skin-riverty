@@ -8,8 +8,15 @@
     <a href="/discuss/{{path .Title}}">{{template "icon" "chat"}} 토론</a>
     <a href="/history/{{path .Title}}{{if .Historical}}?from={{.Doc.Rev}}{{end}}">{{template "icon" "history"}} 역사</a>
     <div class="dropdown">
-      <button type="button" popovertarget="doc-tools" aria-controls="doc-tools" aria-label="문서 도구" title="문서 도구">{{template "icon" "chevron-down"}}</button>
+      <button type="button" popovertarget="doc-tools" aria-controls="doc-tools">문서 도구 {{template "icon" "chevron-down"}}</button>
       <div class="dropdown-panel" id="doc-tools" popover>
+        <strong>문서 도구</strong>
+        {{if .CanMove}}<a href="/move/{{path .Title}}">{{template "icon" "move"}} 문서 이동</a>
+        {{else if and .ShowMove .User.ID}}<a href="/acl/{{path .Title}}">{{template "icon" "lock"}} 문서 이동 권한 확인</a>
+        {{else if .ShowMove}}<a href="/member/login?redirect={{printf "/move/%s" (path .Title)}}">{{template "icon" "move"}} 문서 이동 (로그인)</a>{{end}}
+        {{if .CanDelete}}<a href="/delete/{{path .Title}}">{{template "icon" "trash"}} 문서 삭제</a>
+        {{else if and .ShowDelete .User.ID}}<a href="/acl/{{path .Title}}">{{template "icon" "lock"}} 문서 삭제 권한 확인</a>
+        {{else if .ShowDelete}}<a href="/member/login?redirect={{printf "/delete/%s" (path .Title)}}">{{template "icon" "trash"}} 문서 삭제 (로그인)</a>{{end}}
         {{if and .Doc.Rev (not .Missing)}}<a href="/raw/{{path .Title}}?rev={{.Doc.Rev}}">{{template "icon" "code"}} 원문 보기</a>{{end}}
         {{if and .User.Name (not .ReadOnly)}}
         <form action="/member/starred_documents" method="post">
@@ -26,14 +33,14 @@
         <a href="/acl/{{path .Title}}">{{template "icon" "lock"}} 접근 권한</a>
         {{if not .ReadOnly}}<a href="/new_edit_request/{{path .Title}}">{{template "icon" "edit"}} 편집 요청</a>{{end}}
         <a href="/edit_requests?title={{.Title}}">{{template "icon" "list"}} 편집 요청 목록</a>
-        {{if and .FileURL .CanEdit .User.ID}}<a href="/Upload?title={{.Title}}">{{template "icon" "upload"}} 파일 교체</a>{{end}}
-        {{if .CanMove}}<a href="/move/{{path .Title}}">{{template "icon" "move"}} 이동</a>{{end}}
-        {{if .CanDelete}}<a href="/delete/{{path .Title}}">{{template "icon" "trash"}} 삭제</a>{{end}}
+        {{if and .FileURL .CanEdit .User.ID}}<a href="/Upload?title={{.Title}}">{{template "icon" "upload"}} 파일 교체</a>
+        {{else if and .FileURL (not .User.ID) (not .ReadOnly)}}<a href="/member/login?redirect={{printf "/Upload?title=%s" (urlquery .Title)}}">{{template "icon" "upload"}} 파일 교체 (로그인)</a>{{end}}
         {{if and .User.Admin (not .ReadOnly)}}<a href="/admin?action=protect&amp;target={{.Title}}">{{template "icon" "shield"}} 보호 설정</a>{{end}}
       </div>
     </div>
   </nav>
 </div>
+{{with .RedirectFrom}}<p class="notice redirect-notice"><a href="/w/{{path .}}?noredirect=1">{{.}}</a> 문서에서 넘어옴 · <a href="/edit/{{path .}}">넘겨주기 문서 편집</a></p>{{end}}
 {{if .Historical}}<p class="notice">이전 판입니다. <a href="/w/{{path .Title}}">최신 판 보기</a>{{if .CanRevert}} · <a href="/revert/{{path .Title}}?rev={{.Doc.Rev}}">이 판으로 되돌리기</a>{{end}}</p>{{end}}
 {{if and .Doc.Rev (not .Missing)}}
 <div class="meta doc-meta">{{if not .Historical}}최근 수정: {{end}}{{template "time" .Doc.Time}} · r{{.Doc.Rev}} · {{template "author" .Doc.Author}}</div>

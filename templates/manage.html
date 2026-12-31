@@ -353,7 +353,7 @@
 {{end}}
 <ul class="feed" role="list">
   {{range .Threads}}
-    <li><a href="/thread/{{path .ID}}">{{.Topic}}</a>{{if .Deleted}} (삭제됨){{else if .Closed}} (닫힘){{else if .Paused}} (일시중지){{end}}
+    <li><a href="/thread/{{path .ID}}">{{.Topic}}</a>{{if .Deleted}} (삭제됨){{else if .Archived}} (읽기 전용){{else if .Closed}} (닫힘){{else if .Paused}} (일시중지){{end}}
     <div class="meta">{{if $.RecentDiscuss}}<a href="/discuss/{{path .Title}}">{{.Title}}</a> · {{end}}{{.Author}} · {{date (or .Updated .Time)}}{{if .Archived}} · 이전 토론{{end}}</div></li>
   {{else}}<li>{{if .Notifications}}새 의견이 없습니다.{{else}}표시할 토론이 없습니다.{{end}}</li>{{end}}
 </ul>
@@ -434,7 +434,8 @@
     {{end}}
   </li>{{end}}
 </ol>
-{{if or .Thread.Closed .Thread.Deleted}}<p class="notice">종료된 토론입니다.</p>
+{{if .Thread.Archived}}<p class="notice">이전 토론은 읽기 전용입니다.</p>
+{{else if or .Thread.Closed .Thread.Deleted}}<p class="notice">종료된 토론입니다.</p>
 {{else if .Thread.Paused}}<p class="notice">일시중지된 토론입니다.</p>
 {{else if and .CanDiscuss (not .ReadOnly)}}
 <form action="/thread/{{path .Thread.ID}}" method="post" aria-label="의견 등록">

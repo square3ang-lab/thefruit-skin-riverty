@@ -150,9 +150,16 @@ header { background: var(--bar); color: white }
     inset: auto;
     margin: .25rem 0;
     position-area: block-end span-inline-start;
-    position-try-fallbacks: flip-block, flip-inline;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
     block-size: auto;
   }
+  #doc-tools {
+    position-try-order: most-block-size;
+    max-block-size: min(75dvh, 100% - .5rem);
+  }
+}
+@supports selector(:popover-open) {
+  #doc-tools > strong { display: none }
 }
 @supports not selector(:popover-open) {
   .dropdown > button { display: none }
@@ -386,6 +393,7 @@ main [hidden] { display: none }
 @container (max-width: 33rem) {
   .doc-head nav { inline-size: 100%; border-block: 1px solid var(--line) }
   .doc-head nav > a { flex: auto }
+  .doc-head .dropdown { margin-inline-start: auto }
   .doc-head nav > a, .doc-head .dropdown > button { padding-inline: .4rem; min-block-size: 2.75rem; min-inline-size: 2.75rem }
   .wiki-table :is(th, td) { padding-inline: .4rem }
 }

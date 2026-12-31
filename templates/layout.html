@@ -136,8 +136,8 @@
 <footer class="wrap row" id="bottom">
   <div>
     <nav aria-label="소스 코드">
-      <a href="https://github.com/square3ang/the-fruit">thefruit 소스 (AGPLv3)</a>
-      <a href="https://github.com/square3ang-lab/thefruit-skin-riverty">Riverty 소스 (GPLv3)</a>
+      <a href="https://github.com/square3ang/the-fruit{{with .EngineRevision}}/tree/{{.}}{{end}}">thefruit 소스 (AGPLv3)</a>
+      <a href="https://github.com/square3ang-lab/thefruit-skin-riverty{{with .SkinRevision}}/tree/{{.}}{{end}}">Riverty 소스 (GPLv3)</a>
     </nav>
     {{with .CopyrightText}}<p>{{.}}</p>{{end}}
     {{.Site}} · 원작 <a href="https://github.com/square3ang-lab/thetree-skin-riverty">Riverty</a> / <a href="https://gitlab.com/librewiki/Liberty-MW-Skin">Liberty by Librewiki</a>
