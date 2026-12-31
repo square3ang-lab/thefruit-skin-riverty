@@ -94,7 +94,7 @@ small, .meta, footer { color: var(--muted); font-size: var(--small) }
 }
 .row, aside li { justify-content: space-between }
 .row:not(.doc-head) nav { display: flex; flex-wrap: wrap; gap: .5rem 1rem; font-size: var(--small) }
-button, .primary, .bar a, .doc-head nav a, footer a {
+button, .primary, .bar a, .doc-head nav > a, .dropdown-panel a, footer a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -175,6 +175,10 @@ header { background: var(--bar); color: white }
 .dropdown-panel :is(a, button):focus-visible { outline-offset: -3px }
 .dropdown-panel form[action="/member/logout"] { border-block-start: 1px solid var(--line) }
 .dropdown-panel .icon { color: var(--muted); font-size: 1rem }
+.doc-head .dropdown-panel button { font-weight: inherit; text-align: start }
+@media (pointer: fine) {
+  .doc-head .dropdown-panel :is(a, button) { min-block-size: 2.375rem }
+}
 .theme-picker:not([hidden]) {
   display: flex;
   align-items: center;
