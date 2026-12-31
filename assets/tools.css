@@ -8,7 +8,7 @@
 #preferences small { display: block; margin-block: .25rem .55rem; line-height: 1.7 }
 #preferences kbd { font: inherit; font-weight: 600; color: var(--ink) }
 #preferences details { border-block-start: 1px solid var(--line) }
-#preferences select { background: var(--paper); color: inherit; border: 1px solid var(--field); min-block-size: 2.25rem }
+#preferences select { background-color: var(--paper); color: inherit; border: 1px solid var(--field); min-block-size: 2.25rem }
 .no-fold-motion .wiki-article details::details-content { transition: none }
 .table-nowrap .wiki-table :is(td, th) { white-space: nowrap }
 .hide-images .wiki-article img { display: none !important }

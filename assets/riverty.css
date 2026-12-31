@@ -198,7 +198,7 @@ header { background: var(--bar); color: white }
 .theme-picker select {
   flex: 1;
   padding-inline: .25rem;
-  background: var(--paper);
+  background-color: var(--paper);
   border: 1px solid var(--field);
   font-weight: 400;
 }
@@ -240,6 +240,8 @@ main:only-child:has(> form) { max-inline-size: 58rem }
   background: var(--canvas);
 }
 .doc-meta { text-wrap: pretty }
+.doc-head nav > a.danger { color: var(--error) }
+.doc-head nav > a.danger:is(:hover, :focus-visible) { background: #a71d39; color: white }
 .doc-meta time { white-space: nowrap }
 aside { min-inline-size: 0; font-size: var(--small) }
 aside h2 { font-size: 1rem; margin: 0; border-block-end: 2px solid var(--accent) }
@@ -343,7 +345,7 @@ input:not([type=checkbox], [type=radio]), select, textarea {
 }
 main :is(input:not([type=checkbox], [type=radio]), select, textarea) {
   border: 1px solid var(--field);
-  background: var(--paper);
+  background-color: var(--paper);
   padding-block: .45rem;
 }
 input:is([type=checkbox], [type=radio]) {
@@ -351,6 +353,35 @@ input:is([type=checkbox], [type=radio]) {
   margin: 0 .3rem 0 0; vertical-align: -.2em; accent-color: var(--blue);
 }
 select, input:is([type=checkbox], [type=radio]), label:has(> input:is([type=checkbox], [type=radio])) { cursor: pointer }
+@media (forced-colors: none) {
+  input:is([type=checkbox], [type=radio]) {
+    appearance: none;
+    border: 1.5px solid var(--field);
+    background: var(--paper);
+    border-radius: .25rem;
+  }
+  input[type=radio] { border-radius: 50% }
+  input:is([type=checkbox], [type=radio]):enabled:hover, select:enabled:hover { border-color: var(--link) }
+  input[type=radio]:checked {
+    border: 2px solid var(--link);
+    background: var(--link);
+    box-shadow: inset 0 0 0 .18rem var(--paper);
+  }
+  input[type=checkbox]:is(:checked, :indeterminate) {
+    border-color: var(--blue);
+    background: var(--blue) center / 85% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 8l4 4 8-8' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+  input[type=checkbox]:indeterminate { background-image: linear-gradient(white,white); background-size: 70% 2px }
+  select:not([multiple], [size]) {
+    appearance: none;
+    padding-inline-end: 2rem;
+    background-image: linear-gradient(45deg, transparent 48%, currentColor 50% 70%, transparent 72%),
+                      linear-gradient(-45deg, transparent 48%, currentColor 50% 70%, transparent 72%);
+    background-position: right 1rem center, right .7rem center;
+    background-size: .32rem .4rem;
+    background-repeat: no-repeat;
+  }
+}
 main :is(input, select, textarea):focus-visible { outline: 2px solid var(--link); outline-offset: 1px }
 ::placeholder { color: var(--muted); opacity: 1 }
 textarea { display: block; resize: vertical; line-height: 1.55; word-break: normal }

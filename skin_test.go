@@ -68,7 +68,7 @@ func TestPages(t *testing.T) {
 			t.Error("comparison must offer the older revision, never the head")
 		}
 		if page == "read" {
-			for _, want := range []string{`>문서 도구 `, `id="doc-tools"`, "문서 이동", "문서 삭제", "원문 보기", "역링크", "줄별 기여자", "접근 권한", "편집 요청 목록", "보호 설정"} {
+			for _, want := range []string{`>문서 도구 `, `id="doc-tools"`, "원문 보기", "역링크", "줄별 기여자", "접근 권한", "편집 요청 목록", "보호 설정"} {
 				if !strings.Contains(html, want) {
 					t.Errorf("missing document tool: %s", want)
 				}
@@ -86,6 +86,11 @@ func TestPages(t *testing.T) {
 		if strings.Contains(html, "<script>") || strings.Contains(html, "ZgotmplZ") || strings.Count(html, "<h1") != 1 ||
 			strings.Count(html, `method="post"`) != strings.Count(html, `name="csrf" value="test-token"`) {
 			t.Fatal(page, html)
+		}
+		for _, path := range []string{`href="/move/`, `href="/delete/`} {
+			if (page == "edit" || page == "read") && strings.Contains(html, path) != (page == "edit") {
+				t.Errorf("%s: wrong placement for %s", page, path)
+			}
 		}
 		if page == "edit" && !strings.Contains(html, `name="base" value="6"`) {
 			t.Fatal("lost edit base")
@@ -140,11 +145,11 @@ func TestPages(t *testing.T) {
 			t.Fatal("public history exposed a private reason")
 		}
 	}
-	view["Page"], view["User"] = "read", data{"ID": "reader", "Name": "독자"}
+	view["Page"], view["User"] = "edit", data{"ID": "reader", "Name": "독자"}
 	view["ShowMove"], view["ShowDelete"] = true, true
 	view["CanMove"], view["CanDelete"], view["CanEdit"] = false, false, false
 	var restricted bytes.Buffer
-	if err := tmpl.ExecuteTemplate(&restricted, "read", view); err != nil {
+	if err := tmpl.ExecuteTemplate(&restricted, "edit", view); err != nil {
 		t.Fatal(err)
 	}
 	for _, action := range []string{"문서 이동 권한 확인", "문서 삭제 권한 확인"} {

@@ -41,18 +41,23 @@
 .rev-tools details { max-inline-size: 100% }
 .rev-tools details[open] { flex-basis: 100% }
 .rev-tools form.rev-tools { margin: .35rem 0 0; gap: .5rem }
-.rev-tools summary, .rev-mod summary { cursor: pointer; padding-block: .3rem; color: var(--link) }
+.rev-tools summary, .rev-mod summary { cursor: pointer; padding-block: .3rem; color: var(--muted) }
+.rev-tools summary:hover, .rev-mod summary:hover { color: var(--link) }
 .rev-info + .rev-info { margin-block-start: .35rem }
 .rev-tools label, .rev-choice label { margin: 0; font-weight: 400 }
 .rev-tools input[type=number] { inline-size: 6.5rem; font-size: 1rem }
-.rev-choice { gap: 0 }
-.rev-choice label { display: grid; place-items: center; min-inline-size: 1.7rem; min-block-size: 2rem; cursor: pointer }
-.rev-choice input { margin: 0; inline-size: 1rem; block-size: 1rem }
+.rev-choice { gap: 0; --column: 2.25rem }
+.rev-columns { padding-inline: .5rem; margin-block-end: .25rem }
+.rev-columns + .rev-list { margin-block-start: 0 }
+.rev-columns span, .rev-choice label { display: grid; place-items: center; inline-size: var(--column) }
+.rev-choice label { min-block-size: 2rem; border-radius: .35rem }
+.rev-choice label:hover { background: color-mix(in srgb, var(--accent) 12%, transparent) }
+.rev-choice input[type=radio] { margin: 0; inline-size: 1rem; block-size: 1rem }
 .rev-info time, .rev-info span, .rev-tools span, .rev-choice { color: var(--muted) }
 .rev-links { gap: 0 .7rem }
 .rev-links a { display: inline-flex; align-items: center; min-block-size: 2rem; white-space: nowrap }
 .rev-list li:has(:checked) { background: color-mix(in srgb,var(--accent) 6%,transparent) }
-.rev-mod, .rev-summary { grid-column: 1 / -1; font-size: var(--small); padding-inline-start: 4.25rem }
+.rev-mod, .rev-summary { grid-column: 1 / -1; font-size: var(--small); padding-inline-start: 5.35rem }
 .rev-summary { white-space: pre-wrap }
 .rev-scroll { overflow: auto; max-block-size: 70vh; border-block-end: 1px solid var(--line) }
 .rev-scroll table { border-spacing: 0; inline-size: 100%; font-size: var(--small) }
@@ -67,7 +72,7 @@
 .rev-scroll .add { background: color-mix(in srgb,#1bb573 18%,transparent) }
 @container (max-width: 52rem) {
   .rev-list li, .rev-lines li { grid-template-columns: minmax(0, 1fr) }
-  .rev-list li { padding-inline: .25rem }
+  .rev-list li, .rev-columns { padding-inline: .25rem }
   .rev-mod, .rev-summary { padding-inline-start: 0 }
   .rev-info { gap: .1rem .45rem }
   .rev-tools > span { margin-inline-start: 0 }
@@ -77,6 +82,7 @@
   .rev-links { font-size: .8125rem; column-gap: .45rem }
 }
 @media (pointer: coarse) {
-  .rev-choice label { min-inline-size: 3rem; min-block-size: 3rem }
+  .rev-choice { --column: 3rem }
+  .rev-choice label { min-block-size: 3rem }
   .rev-links a { min-block-size: 3rem }
 }

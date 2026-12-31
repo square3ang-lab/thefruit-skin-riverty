@@ -11,12 +11,6 @@
       <button type="button" popovertarget="doc-tools" aria-controls="doc-tools">문서 도구 {{template "icon" "chevron-down"}}</button>
       <div class="dropdown-panel" id="doc-tools" popover>
         <strong>문서 도구</strong>
-        {{if .CanMove}}<a href="/move/{{path .Title}}">{{template "icon" "move"}} 문서 이동</a>
-        {{else if and .ShowMove .User.ID}}<a href="/acl/{{path .Title}}">{{template "icon" "lock"}} 문서 이동 권한 확인</a>
-        {{else if .ShowMove}}<a href="/member/login?redirect={{printf "/move/%s" (path .Title)}}">{{template "icon" "move"}} 문서 이동 (로그인)</a>{{end}}
-        {{if .CanDelete}}<a href="/delete/{{path .Title}}">{{template "icon" "trash"}} 문서 삭제</a>
-        {{else if and .ShowDelete .User.ID}}<a href="/acl/{{path .Title}}">{{template "icon" "lock"}} 문서 삭제 권한 확인</a>
-        {{else if .ShowDelete}}<a href="/member/login?redirect={{printf "/delete/%s" (path .Title)}}">{{template "icon" "trash"}} 문서 삭제 (로그인)</a>{{end}}
         {{if and .Doc.Rev (not .Missing)}}<a href="/raw/{{path .Title}}?rev={{.Doc.Rev}}">{{template "icon" "code"}} 원문 보기</a>{{end}}
         {{if and .User.Name (not .ReadOnly)}}
         <form action="/member/starred_documents" method="post">
@@ -67,7 +61,18 @@
 {{template "footer" .}}{{end}}
 
 {{define "edit"}}{{template "header" .}}
-<h1>{{template "icon" "edit"}} {{.Title}} 편집</h1>
+<div class="row doc-head">
+  <h1>{{template "icon" "edit"}} {{.Title}} 편집</h1>
+  <nav aria-label="문서 작업">
+    <a href="/backlink/{{path .Title}}">{{template "icon" "link"}} 역링크</a>
+    {{if .CanMove}}<a href="/move/{{path .Title}}">{{template "icon" "move"}} 이동</a>
+    {{else if and .ShowMove .User.ID}}<a href="/acl/{{path .Title}}" aria-label="문서 이동 권한 확인">{{template "icon" "lock"}} 이동</a>
+    {{else if .ShowMove}}<a href="/member/login?redirect={{printf "/move/%s" (path .Title)}}" aria-label="문서 이동 (로그인)">{{template "icon" "move"}} 이동</a>{{end}}
+    {{if .CanDelete}}<a class="danger" href="/delete/{{path .Title}}">{{template "icon" "trash"}} 삭제</a>
+    {{else if and .ShowDelete .User.ID}}<a href="/acl/{{path .Title}}" aria-label="문서 삭제 권한 확인">{{template "icon" "lock"}} 삭제</a>
+    {{else if .ShowDelete}}<a class="danger" href="/member/login?redirect={{printf "/delete/%s" (path .Title)}}" aria-label="문서 삭제 (로그인)">{{template "icon" "trash"}} 삭제</a>{{end}}
+  </nav>
+</div>
 {{with .EditNotice}}
 <section class="notice wiki-article" aria-labelledby="edit-notice">
   <strong id="edit-notice">{{template "icon" "pin"}} 편집 안내</strong>

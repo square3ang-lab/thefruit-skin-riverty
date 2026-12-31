@@ -136,6 +136,7 @@
   {{if gt .Head 1}}{{template "revertAccess" .}}{{end}}
 </div>
 {{end}}
+{{if .Rows}}<div class="rev-choice rev-columns" aria-hidden="true">{{if .Previous}}<span>기준</span>{{end}}<span>대상</span></div>{{end}}
 <ol class="rev-list" role="list">
 {{range .Rows}}
   <li id="r{{.Rev}}">

@@ -128,6 +128,15 @@
   prefs.hidden = false;
 
   const text = document.querySelector('#editor textarea[name=text], textarea#proposal');
+  const actions = document.querySelector('nav[aria-label="문서 작업"]');
+  if (actions && text) {
+    const summary = document.getElementById('summary');
+    actions.addEventListener('click', event => {
+      if (!event.target.closest('a') || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if ((text.value !== text.defaultValue || summary.value !== summary.defaultValue || document.getElementById('preview')) &&
+          !confirm('저장하지 않은 편집 내용이 있습니다. 이 페이지를 떠날까요?')) event.preventDefault();
+    });
+  }
   const formats = [
     ['b', '굵게', "'''", "'''"], ['i', '기울임', "''", "''"],
     ['k', '링크', '[[', ']]'], ['', '각주', '[* ', ']'], ['', '분류', '[[분류:', ']]']
